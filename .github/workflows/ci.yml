@@ -104,7 +104,8 @@ jobs:
           tool: cargo-llvm-cov
 
       - name: Coverage (run, no report)
-        run: cargo +nightly llvm-cov --workspace --all-features --doctests --no-report
+        # The regular Test job checks trybuild snapshots on stable.
+        run: cargo +nightly llvm-cov --workspace --all-features --doctests --no-report -- --skip qtty_unit_safety_compile_failures
 
       - name: Coverage (Cobertura XML)
         run: cargo +nightly llvm-cov report --cobertura --output-path coverage.xml
