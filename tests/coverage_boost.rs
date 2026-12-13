@@ -1,15 +1,10 @@
 //! Coverage-boosting tests targeting the least-covered modules.
 //!
-//! Covers: core/error.rs (Display), core/series.rs, piecewise/segment.rs,
-//! lib.rs free-functions, core/basis.rs (U_n), spectral/matrices.rs,
-//! approx/interpolation.rs edge-cases, quadrature/clenshaw_curtis.rs,
-//! spectral/differentiation.rs, calculus/integral.rs, approx/minimax.rs,
-//! piecewise/adaptive.rs.
-
 use approx::assert_abs_diff_eq;
 
-// ─── core/error.rs ──────────────────────────────────────────────────────────
+// ─── Chebyshev error formatting ──────────────────────────────────────────────────────────
 
+#[cfg(feature = "std")]
 #[test]
 fn cheby_error_display_all_variants() {
     use sinum::ChebyError;
@@ -67,6 +62,7 @@ fn cheby_error_display_all_variants() {
     }
 }
 
+#[cfg(feature = "std")]
 #[test]
 fn cheby_error_is_std_error() {
     use std::error::Error;
@@ -75,7 +71,7 @@ fn cheby_error_is_std_error() {
     let _: &dyn Error = &e;
 }
 
-// ─── core/basis.rs ──────────────────────────────────────────────────────────
+// ─── Chebyshev basis functions ──────────────────────────────────────────────────────────
 
 #[test]
 fn basis_u_n_known_values() {
@@ -101,7 +97,7 @@ fn basis_t_n_known_values() {
     assert_abs_diff_eq!(basis::t(1, 0.7), 0.7, epsilon = 0.0);
 }
 
-// ─── core/series.rs ─────────────────────────────────────────────────────────
+// ─── Chebyshev series ─────────────────────────────────────────────────────────
 
 #[test]
 fn cheby_series_accessors() {
@@ -545,7 +541,7 @@ fn clenshaw_curtis_integrate_odd_m() {
     assert_abs_diff_eq!(sum, 2.0, epsilon = 1e-14);
 }
 
-// ─── approx/interpolation.rs edge cases ─────────────────────────────────────
+// ─── Barycentric interpolation edge cases ─────────────────────────────────────
 
 #[test]
 fn barycentric_n_zero_returns_error() {
@@ -601,7 +597,7 @@ fn barycentric_duplicate_nodes_returns_error() {
     assert_eq!(result.unwrap_err(), sinum::ChebyError::InvalidDomain);
 }
 
-// ─── approx/minimax.rs ──────────────────────────────────────────────────────
+// ─── Chebyshev minimax ──────────────────────────────────────────────────────
 
 #[test]
 fn minimax_series_on_any_accessors_and_evaluate() {
