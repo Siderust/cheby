@@ -1,4 +1,4 @@
-//! Using `cheby` with typed quantities via `qtty` — typed time *and* typed value.
+//! Using `sinum` with typed quantities via `qtty` — typed time *and* typed value.
 //!
 //! This example demonstrates the full typed-quantity pipeline:
 //! - `Second` as the time domain type (`Tt`).
@@ -12,8 +12,8 @@
 //! Run with:
 //! `cargo run --example typed_quantities`
 
-use cheby::{fit_from_fn_t, ChebySegment};
 use qtty::{Kilometer, Second};
+use sinum::{fit_from_fn_t, ChebySegment};
 
 fn main() {
     const N: usize = 15;

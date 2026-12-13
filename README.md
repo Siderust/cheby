@@ -1,46 +1,50 @@
-# cheby
+# sinum
 
-[![Crates.io](https://img.shields.io/crates/v/cheby)](https://crates.io/crates/cheby)
-[![docs.rs](https://img.shields.io/docsrs/cheby)](https://docs.rs/cheby)
-[![CI](https://github.com/Siderust/cheby/actions/workflows/ci.yml/badge.svg)](https://github.com/Siderust/cheby/actions/workflows/ci.yml)
-[![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-blue)](LICENSE)
+[![Crates.io](https://img.shields.io/crates/v/sinum)](https://crates.io/crates/sinum)
+[![docs.rs](https://img.shields.io/docsrs/sinum)](https://docs.rs/sinum)
+[![CI](https://github.com/Siderust/sinum/actions/workflows/ci.yml/badge.svg)](https://github.com/Siderust/sinum/actions/workflows/ci.yml)
+[![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-blue)](https://github.com/Siderust/sinum/blob/main/LICENSE)
 
-> Unit-safe Chebyshev approximation and spectral numerics for Rust.
+> Type-safe, dimensionally aware numerical methods for scientific computing in Rust.
 
-Reusable numerical primitives for evaluating, fitting, differentiating and
-integrating Chebyshev series on typed physical domains. Designed for stable
-scientific computing, compact piecewise tables and `no_std` environments.
+Sinum is Siderust's numerical analysis foundation. It owns reusable algorithms
+for approximation, interpolation, differentiation, quadrature, ordinary
+differential equations, root finding, optimization, and numerical error
+control. The implemented methods in this version use first-kind Chebyshev
+series, barycentric polynomial interpolation, and Chebyshev quadrature and
+spectral collocation. General ODE integrators, root solvers, and optimizers
+are outside the current API.
 
-[Documentation](https://docs.rs/cheby) · [Crate](https://crates.io/crates/cheby) · [Examples](examples/README.md)
+[qtty](https://github.com/Siderust/qtty) supplies physical quantity and unit
+types. Callers supply functions, values, domains, and numerical controls.
+Frame and center invariants belong to [affn](https://github.com/Siderust/affn),
+mechanical states and forces to [principia](https://github.com/Siderust/principia),
+and orbital models to [keplerian](https://github.com/Siderust/keplerian).
+Astrometry, ephemeris providers, observation planning, physical constants,
+and application workflows stay in the corresponding domain libraries.
 
-This crate is a reusable mathematical toolkit for Chebyshev basis functions,
-nodes, series evaluation, interpolation, approximation, calculus, piecewise
-tables, quadrature, and spectral numerics. It intentionally does not expose
-public modules for physics, astronomy, trajectories, ephemerides, mechanics,
-robotics, signal filters, or other application domains. Domain-specific uses
-belong in `examples/` or downstream crates.
+[Documentation](https://docs.rs/sinum) · [Examples](https://github.com/Siderust/sinum/blob/main/examples/README.md) · [Contributing](https://github.com/Siderust/sinum/blob/main/CONTRIBUTING.md) · [Architecture decision](https://github.com/Siderust/sinum/blob/main/docs/adr/0001-numerical-analysis-boundary.md)
 
-## What is this crate?
+## Module organization
 
-`cheby` provides numerical primitives centered on Chebyshev polynomials:
+| Module | Implemented methods |
+| --- | --- |
+| `approximation::chebyshev` | Basis, typed domains, nodes, Clenshaw evaluation, coefficient fitting, adaptive and minimax approximation, series roots, calculus, and piecewise tables |
+| `interpolation` | Barycentric interpolation of sampled values, with closed-form weights for Chebyshev nodes |
+| `quadrature` | Clenshaw–Curtis and weighted Gauss–Chebyshev integration |
+| `spectral` | Chebyshev collocation and differentiation matrices |
+| `io` | Feature-gated coefficient serialization and metadata |
 
-- stable Clenshaw evaluation,
-- root and Lobatto node families,
-- fixed and dynamic coefficient series,
-- typed domains that map physical coordinates to `[-1, 1]`,
-- coefficient fitting and barycentric interpolation,
-- adaptive fitting and tail-based error estimates,
-- dimensionally correct derivatives and integrals with `qtty`,
-- piecewise segment tables,
-- Chebyshev-related quadrature,
-- collocation points and differentiation matrices.
+Additional approximation bases can live alongside `chebyshev`. Independent
+algorithms can define their own operand, configuration, and error contracts
+in the relevant numerical discipline.
 
-## Core concepts
+## Typed Chebyshev series
 
-The core API is always available:
+Fixed-size series and their domains are always available:
 
 ```rust
-use cheby::{ChebySeries, Domain};
+use sinum::{ChebySeries, Domain};
 
 let domain = Domain::new(0.0, 2.0);
 let series = ChebySeries::new([1.0, 2.0, 0.5]);
@@ -100,7 +104,7 @@ functions are typical applications.
 
 Chebyshev expansions are well conditioned on finite intervals, avoid the worst
 Runge behavior of uniform interpolation, and often converge rapidly for smooth
-or analytic functions. `cheby` evaluates them with Clenshaw recurrence instead
+or analytic functions. `sinum` evaluates them with Clenshaw recurrence instead
 of unstable monomial expansion.
 
 ## Unit safety with qtty
@@ -109,38 +113,44 @@ Domain variables and values can be `qtty` quantities. Mixed-unit domains fail
 at compile time, and domain-aware calculus returns dimensionally correct types.
 
 ```rust
+# #[cfg(all(feature = "approx", feature = "calculus"))]
+# {
 use qtty::{Kilometer, Second};
 
-let domain = cheby::Domain::new(Second::new(0.0), Second::new(10.0));
-let height = cheby::approx::fit::fit_from_fn_on::<Kilometer, Second, 16>(
+let domain = sinum::Domain::new(Second::new(0.0), Second::new(10.0));
+let height = sinum::approximation::chebyshev::fit::fit_from_fn_on::<Kilometer, Second, 16>(
     domain,
     |t| Kilometer::new(t.value() * t.value()),
 );
 let velocity = height.evaluate_derivative(Second::new(4.0)).unwrap();
+# }
 ```
 
-The derivative type is `Kilometer / Second`, not `Kilometer`.
+The derivative type is `Kilometer / Second`.
 
 ## Interpolation
 
-`approx::interpolation::BarycentricInterpolator` evaluates interpolants from
-sampled nodes and values while preserving value units.
+`interpolation::BarycentricInterpolator` preserves value units for supplied
+nodes and samples. Use distinct nodes with representable normalized separations
+and weights. The evaluator extends the interpolating polynomial outside the
+sample interval. Accuracy there depends on node placement and distance from
+the samples.
 
 ## Approximation
 
-`approx::fit` fits coefficients from samples or functions. `adaptive` adds a
+`approximation::chebyshev::fit` fits coefficients from samples or functions. `adaptive` adds a
 builder that tries increasing coefficient counts up to the caller's
 `max_degree` until coefficient-tail tolerances are met.
 `minimax` exposes a Remez-style interface with convergence diagnostics.
 
 ## Piecewise tables
 
-`piecewise::ChebySegment` ties a series to a domain. `ChebySegmentTable`
+`approximation::chebyshev::piecewise::ChebySegment` ties a series to a domain. `ChebySegmentTable`
 stores uniform segments with O(1) lookup and explicit out-of-domain errors.
 
 ## Derivatives and integrals
 
-Normalized derivatives are available from `core::eval`. Domain-aware series
+Normalized derivatives are available from `approximation::chebyshev::eval`. Domain-aware series
 and segments apply the chain rule and use `qtty` multiplication/division so:
 
 - position over time differentiates to velocity,
@@ -153,7 +163,9 @@ With the `alloc` feature, dynamic series support real root finding on the
 normalized interval `[-1, 1]`:
 
 ```rust
-use cheby::{fit_dyn_from_fn, RootOptions};
+# #[cfg(all(feature = "approx", feature = "alloc"))]
+# {
+use sinum::{fit_dyn_from_fn, RootOptions};
 
 let series = fit_dyn_from_fn(12, |tau| tau * tau - 0.25).unwrap();
 let roots = series.roots(); // normalized tau in [-1, 1]
@@ -163,6 +175,7 @@ let opts = RootOptions {
     ..RootOptions::default()
 };
 let refined = series.roots_with(opts);
+# }
 ```
 
 The solver converts the Chebyshev expansion to a monic power polynomial and finds
@@ -171,14 +184,14 @@ When the primary pass misses roots (tangency, repeated roots), a fallback
 Chebyshev-node scan uses Brent refinement and minimum search. Constant or
 identically-zero series return an empty root list.
 
-[`RootOptions`] controls bracket width (`unit_tol`), residual tolerance
+`RootOptions` controls bracket width (`unit_tol`), residual tolerance
 (`zero_tol`), and deduplication (`dedupe_eps`). Root finding is intended for
 moderate polynomial degrees and can be less stable than Clenshaw evaluation at
 high degree.
 
-Map normalized roots to a physical domain with [`ChebySeriesDynOn::roots`],
+Map normalized roots to a physical domain with `ChebySeriesDynOn::roots`,
 or shift the constant term without refitting via
-[`ChebySeriesDyn::shifted_constant`] when searching multiple level sets of the
+`ChebySeriesDyn::shifted_constant` when searching multiple level sets of the
 same fitted signal.
 
 ## Quadrature
@@ -200,8 +213,14 @@ Clenshaw-Curtis integration, and spectral differentiation.
 ## Feature flags
 
 Default features are `std`, `approx`, `calculus`, and `piecewise`.
+Use `default-features = false` for the allocation-free, `no_std` base.
 
-- `alloc`: dynamic series, adaptive methods, and piecewise tables.
+- `std`: standard-library support.
+- `approx`: fixed-size coefficient fitting and interpolation. Dynamic fitting also requires `alloc`.
+- `calculus`: coefficient-space differentiation and integration.
+- `piecewise`: piecewise series and tables. Enables `approx` and `alloc`.
+
+- `alloc`: dynamic series and series roots. Can be enabled without `std`.
 - `adaptive`: adaptive fitting.
 - `minimax`: Remez-style approximation.
 - `quadrature`: Chebyshev quadrature.
@@ -211,6 +230,21 @@ Default features are `std`, `approx`, `calculus`, and `piecewise`.
 - `full`: all crate features.
 
 No domain-specific feature flags are provided.
+
+## Numerical representation and limits
+
+The Chebyshev recurrence works on coefficient types satisfying `ChebyScalar`,
+including `f64` and `qtty::Quantity<U>`. The normalized coordinate, nodes,
+weights, and convergence arithmetic use `f64`. Typed calculus applies
+division or multiplication by the original coordinate width using qtty
+arithmetic. Minimax and series root finding operate on `f64` coefficients.
+
+Use finite increasing domains with representable width and coefficients.
+Adaptive tail tests and the Remez grid estimate accuracy on their sampling
+sets. Their reports describe estimated convergence. Root extraction checks
+candidate residuals and can be ill-conditioned at high polynomial degrees
+or near multiple roots. Algorithms document their specific tolerance and
+failure behavior.
 
 ## Safety guarantees
 

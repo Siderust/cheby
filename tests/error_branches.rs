@@ -1,6 +1,6 @@
 //! Coverage for every public [`ChebyError`] branch.
 
-use cheby::core::{ChebyError, ChebySeriesDyn, Domain};
+use sinum::approximation::chebyshev::{ChebyError, ChebySeriesDyn, Domain};
 
 #[test]
 fn domain_error_branches() {
@@ -33,7 +33,7 @@ fn dyn_series_empty_set() {
 #[test]
 fn series_on_evaluate_out_of_domain() {
     let domain = Domain::new(0.0, 1.0);
-    let series = cheby::ChebySeriesOn::new(domain, cheby::ChebySeries::new([1.0, 0.0]));
+    let series = sinum::ChebySeriesOn::new(domain, sinum::ChebySeries::new([1.0, 0.0]));
     assert_eq!(
         series.evaluate(2.0).unwrap_err(),
         ChebyError::EvaluationOutOfDomain
@@ -43,8 +43,8 @@ fn series_on_evaluate_out_of_domain() {
 #[test]
 #[cfg(feature = "binary")]
 fn binary_error_branches() {
-    use cheby::core::ChebySeriesDyn;
-    use cheby::io::binary::{decode_f64_series, encode_f64_series};
+    use sinum::approximation::chebyshev::ChebySeriesDyn;
+    use sinum::io::binary::{decode_f64_series, encode_f64_series};
 
     // Round-trip succeeds.
     let original = ChebySeriesDyn::new(vec![1.0, -2.5, 0.125, 7.0]).unwrap();

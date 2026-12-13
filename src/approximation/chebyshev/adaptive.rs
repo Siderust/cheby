@@ -1,10 +1,13 @@
 //! Adaptive Chebyshev fitting.
 
+#[cfg(not(feature = "std"))]
+use qtty::Transcendental;
+
 use alloc::vec;
 use alloc::vec::Vec;
 
-use crate::approx::error_estimation;
-use crate::core::{ChebyError, ChebyScalar, ChebySeriesDyn, ChebyTime, Domain};
+use crate::approximation::chebyshev::error_estimation;
+use crate::approximation::chebyshev::{ChebyError, ChebyScalar, ChebySeriesDyn, ChebyTime, Domain};
 
 /// Metadata returned by adaptive fitting.
 #[derive(Debug, Clone, Copy, PartialEq)]

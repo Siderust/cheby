@@ -97,18 +97,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 
 [[package]]
-name = "cheby"
-version = "0.4.2"
-dependencies = [
- "approx",
- "criterion",
- "proptest",
- "qtty",
- "serde",
- "trybuild",
-]
-
-[[package]]
 name = "ciborium"
 version = "0.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -742,6 +730,19 @@ name = "shlex"
 version = "2.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
+
+[[package]]
+name = "sinum"
+version = "0.4.2"
+dependencies = [
+ "approx",
+ "criterion",
+ "proptest",
+ "qtty",
+ "serde",
+ "serde_json",
+ "trybuild",
+]
 
 [[package]]
 name = "slab"

@@ -14,8 +14,8 @@
 //!
 //! # Performance
 //!
-//! Both rules are `O(N²)` to build the weight set and `O(N)` per integrand
-//! evaluation.
+//! Clenshaw–Curtis weights take `O(N²)` time to build. Gauss–Chebyshev
+//! uses a common weight. Both rules evaluate the integrand at `N` nodes.
 
 pub mod clenshaw_curtis;
 pub mod gauss_chebyshev;

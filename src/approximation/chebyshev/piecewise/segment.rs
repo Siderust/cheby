@@ -1,6 +1,8 @@
 //! Single Chebyshev segment.
 
-use crate::core::{ChebyError, ChebyScalar, ChebySeries, ChebyTime, DifferentiateWith, Domain};
+use crate::approximation::chebyshev::{
+    ChebyError, ChebyScalar, ChebySeries, ChebyTime, DifferentiateWith, Domain,
+};
 
 /// A Chebyshev series valid on one physical domain segment.
 #[derive(Debug, Clone, Copy, PartialEq)]

@@ -2,8 +2,8 @@
 #![cfg(feature = "piecewise")]
 
 use approx::assert_abs_diff_eq;
-use cheby::core::{ChebyError, Domain};
-use cheby::piecewise::AdaptiveSegmentTable;
+use sinum::approximation::chebyshev::piecewise::AdaptiveSegmentTable;
+use sinum::approximation::chebyshev::{ChebyError, Domain};
 
 #[test]
 fn adaptive_table_splits_for_steep_region() {

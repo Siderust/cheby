@@ -1,4 +1,4 @@
-use cheby::ChebySeries;
+use sinum::ChebySeries;
 
 fn main() {
     let series = ChebySeries::new([1.0, 2.0, 0.5]);

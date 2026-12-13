@@ -2,8 +2,8 @@
 //!
 //! Run with `cargo run --example binary_roundtrip --features binary`.
 
-use cheby::core::ChebySeriesDyn;
-use cheby::io::binary::{decode_f64_series, encode_f64_series};
+use sinum::approximation::chebyshev::ChebySeriesDyn;
+use sinum::io::binary::{decode_f64_series, encode_f64_series};
 
 fn main() {
     let series = ChebySeriesDyn::<f64>::new(vec![1.0, -0.25, 0.0625, -0.03125, 0.015625])

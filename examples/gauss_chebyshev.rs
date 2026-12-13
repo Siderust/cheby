@@ -5,7 +5,7 @@
 //!
 //! Run with `cargo run --example gauss_chebyshev --features quadrature`.
 
-use cheby::quadrature::gauss_chebyshev;
+use sinum::quadrature::gauss_chebyshev;
 
 fn main() {
     const N: usize = 32;

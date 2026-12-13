@@ -5,7 +5,8 @@
 //! [`chebyshev_differentiation_matrix`] builds the dense `N×N` matrix `D`
 //! such that `D · f` approximates `f'` at the Lobatto collocation nodes
 //! returned by [`collocation_points`]. Convergence is spectral
-//! (super-algebraic) for analytic integrands.
+//! (faster than any inverse power of the node count in exact arithmetic)
+//! for analytic functions. Finite precision limits accuracy at high degree.
 //!
 //! # Features
 //!

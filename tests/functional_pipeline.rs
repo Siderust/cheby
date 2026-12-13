@@ -1,5 +1,5 @@
 use approx::assert_abs_diff_eq;
-use cheby::{
+use sinum::{
     evaluate, evaluate_both, evaluate_derivative, fit_coeffs, fit_from_fn, nodes, nodes_mapped,
     ChebySegment, ChebySegmentTable,
 };

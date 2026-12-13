@@ -94,7 +94,7 @@ impl<T: ChebyScalar, const N: usize> ChebySeries<T, N> {
     ///
     /// The array length is preserved; the single highest antiderivative term
     /// (`b_N`) is truncated. For a non-truncating dynamic version see
-    /// [`ChebySeriesDyn::integral`].
+    /// `ChebySeriesDyn::integral` with `alloc`.
     pub fn integral(&self, constant: T) -> Self {
         let mut out = [T::zero(); N];
         if N == 0 {

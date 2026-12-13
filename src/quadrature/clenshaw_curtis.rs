@@ -11,7 +11,10 @@
 //! once and reuse it; the per-call [`integrate`] convenience rebuilds nodes
 //! and weights every time.
 
-use crate::core::{ChebyScalar, ChebyTime, Domain, IntegrateWith, NodeKind};
+#[cfg(not(feature = "std"))]
+use qtty::Transcendental;
+
+use crate::approximation::chebyshev::{ChebyScalar, ChebyTime, Domain, IntegrateWith, NodeKind};
 
 /// A precomputed `N`-point Clenshaw-Curtis rule on `[-1, 1]`.
 ///
@@ -34,7 +37,7 @@ impl<const N: usize> ClenshawCurtisRule<N> {
     #[inline]
     pub fn new() -> Self {
         Self {
-            nodes: crate::core::nodes::nodes::<N>(NodeKind::GaussLobatto),
+            nodes: crate::approximation::chebyshev::nodes::nodes::<N>(NodeKind::GaussLobatto),
             weights: clenshaw_curtis_weights::<N>(),
         }
     }

@@ -3,7 +3,7 @@
 //!
 //! Run with `cargo run --example spectral_differentiation --features spectral`.
 
-use cheby::spectral::{chebyshev_differentiation_matrix, collocation_points};
+use sinum::spectral::{chebyshev_differentiation_matrix, collocation_points};
 
 fn main() {
     const N: usize = 17;

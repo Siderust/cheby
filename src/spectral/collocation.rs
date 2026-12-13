@@ -1,9 +1,9 @@
 //! Collocation points.
 
-use crate::core::NodeKind;
+use crate::approximation::chebyshev::NodeKind;
 
 /// Chebyshev-Lobatto collocation points.
 #[inline]
 pub fn collocation_points<const N: usize>() -> [f64; N] {
-    crate::core::nodes::nodes(NodeKind::GaussLobatto)
+    crate::approximation::chebyshev::nodes::nodes(NodeKind::GaussLobatto)
 }

@@ -1,5 +1,8 @@
 //! Chebyshev differentiation matrices.
 
+#[cfg(not(feature = "std"))]
+use qtty::Transcendental;
+
 use crate::spectral::{collocation_points, Matrix};
 
 /// Return the Chebyshev-Lobatto first differentiation matrix.

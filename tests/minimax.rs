@@ -2,8 +2,8 @@
 #![cfg(feature = "minimax")]
 
 use approx::assert_abs_diff_eq;
-use cheby::approx::minimax::{remez, RemezOptions};
-use cheby::core::{ChebyError, Domain};
+use sinum::approximation::chebyshev::minimax::{remez, RemezOptions};
+use sinum::approximation::chebyshev::{ChebyError, Domain};
 
 #[test]
 fn remez_converges_for_smooth_target() {
@@ -66,7 +66,7 @@ fn remez_converges_better_than_root_fit() {
     let remez_res = remez(domain, degree, f, opts).unwrap();
 
     // Root-sample fit at degree+1 nodes (interpolating polynomial).
-    let root_series = cheby::approx::fit::fit_from_fn::<f64, 7>(f);
+    let root_series = sinum::approximation::chebyshev::fit::fit_from_fn::<f64, 7>(f);
     let root_max_err = (0..1024)
         .map(|i| {
             let tau = -1.0 + 2.0 * i as f64 / 1023.0;

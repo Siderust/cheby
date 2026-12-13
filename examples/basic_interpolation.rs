@@ -3,7 +3,7 @@
 //! Run with:
 //! `cargo run --example basic_interpolation`
 
-use cheby::{evaluate, fit_coeffs, nodes};
+use sinum::{evaluate, fit_coeffs, nodes};
 
 fn main() {
     const N: usize = 13;
