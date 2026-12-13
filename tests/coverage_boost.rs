@@ -446,6 +446,7 @@ fn lib_fit_from_fn_t() {
 
 // ─── spectral/matrices.rs ───────────────────────────────────────────────────
 
+#[cfg(feature = "spectral")]
 #[test]
 fn matrix_all_methods() {
     use sinum::spectral::Matrix;
@@ -467,6 +468,7 @@ fn matrix_all_methods() {
 
 // ─── spectral/differentiation.rs ────────────────────────────────────────────
 
+#[cfg(feature = "spectral")]
 #[test]
 fn differentiation_matrix_edge_cases() {
     use sinum::spectral::chebyshev_differentiation_matrix;
@@ -490,6 +492,7 @@ fn differentiation_matrix_edge_cases() {
     assert_eq!(d3.rows(), 3);
 }
 
+#[cfg(feature = "spectral")]
 #[test]
 fn fixed_collocation_points_matches_gauss_lobatto() {
     use sinum::approximation::chebyshev::{nodes, NodeKind};
@@ -504,6 +507,7 @@ fn fixed_collocation_points_matches_gauss_lobatto() {
 
 // ─── quadrature/clenshaw_curtis.rs ──────────────────────────────────────────
 
+#[cfg(feature = "quadrature")]
 #[test]
 fn clenshaw_curtis_rule_accessors_and_integrate() {
     use sinum::quadrature::clenshaw_curtis::{clenshaw_curtis_weights, ClenshawCurtisRule};
@@ -530,6 +534,7 @@ fn clenshaw_curtis_rule_accessors_and_integrate() {
     assert_abs_diff_eq!(integral, 2.0, epsilon = 1e-14);
 }
 
+#[cfg(feature = "quadrature")]
 #[test]
 fn clenshaw_curtis_integrate_odd_m() {
     // Exercises the `!m.is_multiple_of(2)` branch in weight construction.
@@ -599,6 +604,7 @@ fn barycentric_duplicate_nodes_returns_error() {
 
 // ─── Chebyshev minimax ──────────────────────────────────────────────────────
 
+#[cfg(feature = "minimax")]
 #[test]
 fn minimax_series_on_any_accessors_and_evaluate() {
     use sinum::approximation::chebyshev::minimax::{remez, RemezOptions};
@@ -621,6 +627,7 @@ fn minimax_series_on_any_accessors_and_evaluate() {
     );
 }
 
+#[cfg(feature = "minimax")]
 #[test]
 fn minimax_try_into_fixed_wrong_size_returns_error() {
     use sinum::approximation::chebyshev::minimax::try_into_fixed;
@@ -629,6 +636,7 @@ fn minimax_try_into_fixed_wrong_size_returns_error() {
     assert_eq!(result.unwrap_err(), sinum::ChebyError::InvalidDegree);
 }
 
+#[cfg(feature = "minimax")]
 #[test]
 fn minimax_try_into_fixed_correct_size() {
     use sinum::approximation::chebyshev::minimax::try_into_fixed;
@@ -637,6 +645,7 @@ fn minimax_try_into_fixed_correct_size() {
     assert_eq!(series.coeffs(), &[1.0, 2.0, 3.0]);
 }
 
+#[cfg(feature = "minimax")]
 #[test]
 fn minimax_into_fixed_series_on() {
     use sinum::approximation::chebyshev::minimax::{into_fixed_series_on, remez, RemezOptions};
@@ -648,6 +657,7 @@ fn minimax_into_fixed_series_on() {
     assert_abs_diff_eq!(v, (0.5_f64).exp(), epsilon = 1e-4);
 }
 
+#[cfg(feature = "minimax")]
 #[test]
 fn minimax_into_fixed_series_on_wrong_size_returns_error() {
     use sinum::approximation::chebyshev::minimax::{into_fixed_series_on, remez, RemezOptions};
