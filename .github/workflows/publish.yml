@@ -34,7 +34,7 @@ jobs:
       release-branch: main
       rust-toolchain: '1.99.0'
       publication-environment: crates-io
-      allowed-packages: cheby
+      allowed-packages: sinum
       release-tag: ${{ inputs.release_tag || github.ref_name }}
       recovery-commit: ${{ inputs.release_commit }}
       pending-packages: ${{ inputs.pending_packages }}
@@ -49,6 +49,6 @@ jobs:
     uses: Siderust/DevOps/.github/workflows/publish-github-release.yml@bb80c9121dfe8e4a0eda571a1963435b0cebdd2b
     with:
       devops-ref: bb80c9121dfe8e4a0eda571a1963435b0cebdd2b
-      required-packages: cheby
+      required-packages: sinum
       release-tag: ${{ inputs.release_tag || github.ref_name }}
       recovery-commit: ${{ inputs.release_commit }}

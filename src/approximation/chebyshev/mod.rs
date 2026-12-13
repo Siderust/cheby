@@ -1,11 +1,11 @@
-//! Core Chebyshev primitives.
+//! First-kind Chebyshev approximation on bounded intervals.
 //!
 //! # Theory
 //!
-//! Every approximation in `cheby` is a finite Chebyshev expansion
+//! This family represents functions as finite expansions
 //! `f(x) ≈ Σ aₖ Tₖ(τ)` over a normalised parameter `τ ∈ [-1, 1]`.
 //! [`Domain`] handles the affine map between user coordinates and `τ`,
-//! [`nodes`] returns Chebyshev abscissae (`Gauss` or `GaussLobatto`),
+//! [`nodes()`] returns Chebyshev abscissae (`Roots` or `Lobatto`),
 //! [`evaluate`] uses Clenshaw's recurrence, and [`ChebySeries`] /
 //! [`ChebySeriesOn`] hold coefficients with optional unit safety via
 //! [`ChebyScalar`].
@@ -13,12 +13,28 @@
 //! # Features
 //!
 //! Always available; `no_std` and allocation-free. Enable `alloc` for
-//! the dynamic [`ChebySeriesDyn`] type.
+//! the dynamic `ChebySeriesDyn` type.
 //!
 //! # Performance
 //!
-//! All hot paths are `const`-generic on the polynomial degree. Evaluation
-//! is `O(N)` per query with no heap traffic; node generation is `O(N)`.
+//! Evaluation and node generation take `O(N)` time for `N` coefficients or
+//! nodes. Fixed-size series store their coefficients inline.
+
+#[cfg(feature = "adaptive")]
+pub mod adaptive;
+#[cfg(feature = "calculus")]
+pub mod calculus;
+#[cfg(feature = "approx")]
+pub mod error_estimation;
+#[cfg(feature = "approx")]
+pub mod fit;
+#[cfg(feature = "minimax")]
+pub mod minimax;
+#[cfg(feature = "piecewise")]
+pub mod piecewise;
+
+#[cfg(feature = "approx")]
+mod interpolation;
 
 pub mod basis;
 pub mod domain;

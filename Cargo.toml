@@ -1,17 +1,20 @@
 [package]
-name = "cheby"
+name = "sinum"
 version = "0.4.2"
 edition = "2021"
 authors = ["VPRamon <vallespuigramon@gmail.com>"]
-description = "Unit-safe Chebyshev approximation and spectral numerics for Rust."
+description = "Type-safe, dimensionally aware numerical methods for scientific computing in Rust."
 license = "AGPL-3.0-only"
 readme = "README.md"
-repository = "https://github.com/Siderust/cheby"
+repository = "https://github.com/Siderust/sinum"
 keywords = ["chebyshev", "interpolation", "clenshaw", "numerics", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 
+[package.metadata.docs.rs]
+all-features = true
+
 [lib]
-name = "cheby"
+name = "sinum"
 
 [features]
 default = ["std", "approx", "calculus", "piecewise"]
@@ -24,7 +27,7 @@ adaptive = ["approx", "alloc"]
 minimax = ["approx", "alloc"]
 
 calculus = []
-piecewise = ["alloc"]
+piecewise = ["alloc", "approx"]
 
 quadrature = []
 spectral = ["calculus", "alloc"]
@@ -48,16 +51,17 @@ full = [
 
 [dependencies]
 qtty = { version = "0.8", default-features = false, features = ["cross-unit-ops"] }
-serde = { version = "1.0", optional = true, features = ["derive"] }
+serde = { version = "1.0", optional = true, default-features = false, features = ["alloc", "derive"] }
 
 [dev-dependencies]
 approx = "0.5"
 criterion = "0.8.2"
 proptest = "1.4"
+serde_json = "1.0"
 trybuild = "1.0"
 
 [[bench]]
-name = "cheby"
+name = "sinum"
 harness = false
 required-features = ["full"]
 

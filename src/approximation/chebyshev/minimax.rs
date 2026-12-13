@@ -25,7 +25,7 @@
 //!    [`ChebyError::RemezDidNotConverge`].
 //!
 //! Root-sample (interpolating) coefficient fitting is **not** minimax;
-//! it lives in [`crate::approx::fit`].
+//! it lives in [`crate::approximation::chebyshev::fit`].
 //!
 //! # Performance notes
 //!
@@ -33,10 +33,15 @@
 //! `grid_size` accordingly; `grid_size >= 16 * (degree + 2)` is usually
 //! enough for smooth targets.
 
+#[cfg(not(feature = "std"))]
+use qtty::Transcendental;
+
 use alloc::vec;
 use alloc::vec::Vec;
 
-use crate::core::{ChebyError, ChebySeries, ChebySeriesDyn, ChebySeriesOn, ChebyTime, Domain};
+use crate::approximation::chebyshev::{
+    ChebyError, ChebySeries, ChebySeriesDyn, ChebySeriesOn, ChebyTime, Domain,
+};
 
 /// Options for the Remez exchange algorithm.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -104,7 +109,7 @@ impl<X: ChebyTime> ChebySeriesOnAny<X> {
         if !self.domain.contains(x) {
             return Err(ChebyError::EvaluationOutOfDomain);
         }
-        Ok(crate::core::eval::evaluate(
+        Ok(crate::approximation::chebyshev::eval::evaluate(
             &self.coeffs,
             self.domain.normalize(x),
         ))
@@ -204,7 +209,7 @@ where
         for (i, r) in residual.iter_mut().enumerate() {
             let tau = -1.0 + 2.0 * i as f64 / (grid - 1) as f64;
             let x = domain.denormalize(tau);
-            *r = f(x) - crate::core::eval::evaluate(&coeffs, tau);
+            *r = f(x) - crate::approximation::chebyshev::eval::evaluate(&coeffs, tau);
         }
 
         // Locate per-sign-block extrema.

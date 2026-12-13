@@ -1,8 +1,8 @@
 //! Calculus round-trip and integral correctness.
 
 use approx::assert_abs_diff_eq;
-use cheby::approx::fit::fit_from_fn_on;
-use cheby::core::{ChebySeries, Domain};
+use sinum::approximation::chebyshev::fit::fit_from_fn_on;
+use sinum::approximation::chebyshev::{ChebySeries, Domain};
 
 #[test]
 fn integral_then_derivative_recovers_original() {
@@ -34,10 +34,10 @@ fn definite_integral_matches_analytic() {
 fn definite_integral_rejects_out_of_domain_point() {
     let domain = Domain::new(0.0, 1.0);
     let series = ChebySeries::new([1.0_f64, 0.0]);
-    let series = cheby::ChebySeriesOn::new(domain, series);
+    let series = sinum::ChebySeriesOn::new(domain, series);
     assert_eq!(
         series.evaluate_integral_from_start(1.5).unwrap_err(),
-        cheby::ChebyError::EvaluationOutOfDomain
+        sinum::ChebyError::EvaluationOutOfDomain
     );
 }
 
@@ -48,7 +48,7 @@ fn typed_integral_velocity_to_position() {
 
     let domain = Domain::new(Second::new(0.0), Second::new(10.0));
     // Constant velocity = 2 km/s ⇒ position(t) = 2t.
-    let series = cheby::ChebySeriesOn::new(
+    let series = sinum::ChebySeriesOn::new(
         domain,
         ChebySeries::new([Velocity::new(2.0), Velocity::new(0.0)]),
     );
@@ -75,10 +75,10 @@ fn cached_definite_integral_matches_one_shot() {
 #[test]
 fn cached_definite_integral_rejects_out_of_domain() {
     let domain = Domain::new(0.0, 1.0);
-    let series = cheby::ChebySeriesOn::new(domain, ChebySeries::new([1.0_f64, 0.0]));
+    let series = sinum::ChebySeriesOn::new(domain, ChebySeries::new([1.0_f64, 0.0]));
     let cached = series.definite_integral_from_start();
     assert_eq!(
         cached.evaluate(1.5).unwrap_err(),
-        cheby::ChebyError::EvaluationOutOfDomain
+        sinum::ChebyError::EvaluationOutOfDomain
     );
 }

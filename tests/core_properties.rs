@@ -1,8 +1,8 @@
 use approx::assert_abs_diff_eq;
-use cheby::approx::interpolation::BarycentricInterpolator;
-use cheby::core::{basis, nodes, ChebySeries, Domain, NodeKind};
-use cheby::piecewise::ChebySegmentTable;
 use proptest::prelude::*;
+use sinum::approximation::chebyshev::piecewise::ChebySegmentTable;
+use sinum::approximation::chebyshev::{basis, nodes, ChebySeries, Domain, NodeKind};
+use sinum::interpolation::BarycentricInterpolator;
 
 proptest! {
     #[test]
@@ -46,7 +46,7 @@ fn interpolation_single_node_is_constant_even_at_zero() {
 
 #[test]
 fn interpolation_chebyshev_roots_constructor_matches_generic() {
-    use cheby::core::{nodes_mapped, Domain, NodeKind};
+    use sinum::approximation::chebyshev::{nodes_mapped, Domain, NodeKind};
     const N: usize = 12;
     let domain = Domain::new(-1.0_f64, 3.0);
     let xs = nodes_mapped::<f64, N>(domain, NodeKind::Roots);
@@ -65,7 +65,7 @@ fn interpolation_chebyshev_roots_constructor_matches_generic() {
 
 #[test]
 fn interpolation_lobatto_constructor_reproduces_samples() {
-    use cheby::core::{nodes_mapped, Domain, NodeKind};
+    use sinum::approximation::chebyshev::{nodes_mapped, Domain, NodeKind};
     const N: usize = 9;
     let domain = Domain::new(0.0_f64, 2.0);
     let xs = nodes_mapped::<f64, N>(domain, NodeKind::Lobatto);
@@ -100,38 +100,62 @@ fn piecewise_lookup_chooses_correct_segment() {
 #[test]
 #[cfg(feature = "adaptive")]
 fn adaptive_fitting_converges_for_smooth_function() {
-    let result =
-        cheby::approx::adaptive::AdaptiveFit::new(Domain::new(-1.0, 1.0), |x: f64| x.sin())
-            .max_degree(64)
-            .absolute_tolerance(1e-9)
-            .relative_tolerance(1e-9)
-            .build::<f64>()
-            .unwrap();
+    let result = sinum::approximation::chebyshev::adaptive::AdaptiveFit::new(
+        Domain::new(-1.0, 1.0),
+        |x: f64| x.sin(),
+    )
+    .max_degree(64)
+    .absolute_tolerance(1e-9)
+    .relative_tolerance(1e-9)
+    .build::<f64>()
+    .unwrap();
     assert!(result.report.converged);
 }
 
 #[test]
 #[cfg(feature = "adaptive")]
 fn adaptive_fitting_honors_non_power_of_two_limit() {
-    let result =
-        cheby::approx::adaptive::AdaptiveFit::new(Domain::new(-1.0, 1.0), |x: f64| (3.0 * x).sin())
-            .max_degree(20)
-            .absolute_tolerance(0.0)
-            .relative_tolerance(0.0)
-            .build::<f64>()
-            .unwrap();
+    let result = sinum::approximation::chebyshev::adaptive::AdaptiveFit::new(
+        Domain::new(-1.0, 1.0),
+        |x: f64| (3.0 * x).sin(),
+    )
+    .max_degree(20)
+    .absolute_tolerance(0.0)
+    .relative_tolerance(0.0)
+    .build::<f64>()
+    .unwrap();
     assert_eq!(result.report.degree, 20);
 }
 
 #[test]
 #[cfg(feature = "adaptive")]
 fn adaptive_fitting_allows_small_degree_limit() {
-    let result =
-        cheby::approx::adaptive::AdaptiveFit::new(Domain::new(-1.0, 1.0), |x: f64| x.sin())
-            .max_degree(7)
-            .absolute_tolerance(0.0)
-            .relative_tolerance(0.0)
-            .build::<f64>()
-            .unwrap();
+    let result = sinum::approximation::chebyshev::adaptive::AdaptiveFit::new(
+        Domain::new(-1.0, 1.0),
+        |x: f64| x.sin(),
+    )
+    .max_degree(7)
+    .absolute_tolerance(0.0)
+    .relative_tolerance(0.0)
+    .build::<f64>()
+    .unwrap();
     assert_eq!(result.report.degree, 7);
+}
+
+#[test]
+#[cfg(feature = "approx")]
+fn interpolation_recovers_typed_quadratic_between_nonuniform_samples() {
+    use qtty::{Kilometer, Second};
+
+    let nodes = [Second::new(-2.0), Second::new(0.0), Second::new(3.0)];
+    let values = [
+        Kilometer::new(5.0),
+        Kilometer::new(1.0),
+        Kilometer::new(10.0),
+    ];
+    let interpolator = BarycentricInterpolator::new(nodes, values).unwrap();
+
+    // The samples describe (1 + t²) km with t measured in seconds.
+    let actual: Kilometer = interpolator.evaluate(Second::new(1.5)).unwrap();
+    assert_abs_diff_eq!(actual.value(), 3.25, epsilon = 1e-12);
 }

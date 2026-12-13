@@ -10,10 +10,12 @@
 
 use alloc::vec::Vec;
 
-use crate::approx::error_estimation;
-use crate::approx::fit;
-use crate::core::{ChebyError, ChebyScalar, ChebySeries, ChebyTime, DifferentiateWith, Domain};
-use crate::piecewise::ChebySegment;
+use crate::approximation::chebyshev::error_estimation;
+use crate::approximation::chebyshev::fit;
+use crate::approximation::chebyshev::piecewise::ChebySegment;
+use crate::approximation::chebyshev::{
+    ChebyError, ChebyScalar, ChebySeries, ChebyTime, DifferentiateWith, Domain,
+};
 
 /// Metadata for an adaptive segment.
 #[derive(Debug, Clone, Copy, PartialEq)]

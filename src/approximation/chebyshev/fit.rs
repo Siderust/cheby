@@ -5,13 +5,15 @@
 //! by Chebyshev recurrence in `j`, the work is `O(N²)` multiplies-and-adds
 //! and only `O(N)` calls to `cos` (used to build the node grid once).
 
-use crate::core::{nodes, ChebyError, ChebyScalar, ChebySeries, ChebySeriesOn, Domain, NodeKind};
+use crate::approximation::chebyshev::{
+    nodes, ChebyScalar, ChebySeries, ChebySeriesOn, Domain, NodeKind,
+};
 
-#[cfg(not(feature = "std"))]
+#[cfg(all(feature = "alloc", not(feature = "std")))]
 use qtty::Transcendental;
 
 #[cfg(feature = "alloc")]
-use crate::core::ChebySeriesDyn;
+use crate::approximation::chebyshev::{ChebyError, ChebySeriesDyn};
 #[cfg(feature = "alloc")]
 use alloc::vec::Vec;
 
@@ -111,9 +113,9 @@ pub fn fit_from_fn_on<T, X, const N: usize>(
 ) -> ChebySeriesOn<T, X, N>
 where
     T: ChebyScalar,
-    X: crate::core::ChebyTime,
+    X: crate::approximation::chebyshev::ChebyTime,
 {
-    let xs = crate::core::nodes::nodes_mapped::<X, N>(domain, NodeKind::Roots);
+    let xs = crate::approximation::chebyshev::nodes::nodes_mapped::<X, N>(domain, NodeKind::Roots);
     let values = core::array::from_fn(|k| f(xs[k]));
     ChebySeriesOn::new(domain, ChebySeries::new(fit_coeffs(&values)))
 }

@@ -5,7 +5,8 @@
 //! Differentiation maps `Σ aₖ Tₖ` to `Σ a'ₖ Tₖ` via the standard upward
 //! recurrence; integration runs the same recurrence in reverse and adds
 //! a chosen constant. Both operators are exact on the polynomial space
-//! and stable for the degrees `cheby` targets.
+//! up to floating-point rounding when the result fits the available
+//! coefficient storage.
 //!
 //! # Features
 //!

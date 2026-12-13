@@ -633,7 +633,7 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::approx::fit::fit_dyn_from_fn;
+    use crate::approximation::chebyshev::fit::fit_dyn_from_fn;
 
     #[test]
     fn quadratic_roots_on_unit_interval() {

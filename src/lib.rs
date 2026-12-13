@@ -9,94 +9,86 @@
 #[cfg(feature = "alloc")]
 extern crate alloc;
 
-pub mod core;
+pub mod approximation;
 
 #[cfg(feature = "approx")]
-pub mod approx;
-#[cfg(feature = "calculus")]
-pub mod calculus;
+pub mod interpolation;
 #[cfg(any(feature = "serde", feature = "binary"))]
 pub mod io;
-#[cfg(feature = "piecewise")]
-pub mod piecewise;
 #[cfg(feature = "quadrature")]
 pub mod quadrature;
 #[cfg(feature = "spectral")]
 pub mod spectral;
 
-pub use core::{
+use approximation::chebyshev;
+
+pub use chebyshev::{
     basis, evaluate, evaluate_both, ChebyError, ChebyScalar, ChebySeries, ChebySeriesOn, ChebyTime,
     Domain, NodeKind,
 };
 
 #[cfg(feature = "alloc")]
-pub use core::ChebySeriesDyn;
-
-#[cfg(feature = "alloc")]
-pub use core::ChebySeriesDynOn;
-
-#[cfg(feature = "alloc")]
-pub use core::RootOptions;
+pub use chebyshev::{ChebySeriesDyn, ChebySeriesDynOn, RootOptions};
 
 #[cfg(feature = "approx")]
-pub use approx::fit::fit_coeffs;
+pub use chebyshev::fit::fit_coeffs;
 
 #[cfg(all(feature = "approx", feature = "alloc"))]
-pub use approx::fit::{fit_coeffs_dyn, fit_dyn_from_fn};
+pub use chebyshev::fit::{fit_coeffs_dyn, fit_dyn_from_fn};
 
 #[cfg(feature = "piecewise")]
-pub use piecewise::{ChebySegment, ChebySegmentTable};
+pub use chebyshev::piecewise::{ChebySegment, ChebySegmentTable};
 
-/// Backward-compatible normalized derivative evaluation.
+/// Evaluate the derivative with respect to the normalized coordinate.
 ///
 /// This returns `df/dtau`, where `tau` is the normalized coordinate in
 /// `[-1, 1]`. Domain-aware derivatives with physical units are available on
-/// [`ChebySeriesOn`] and [`piecewise::ChebySegment`].
+/// [`ChebySeriesOn`] and `ChebySegment` (with the `piecewise` feature).
 #[inline]
 pub fn evaluate_derivative<T: ChebyScalar>(coeffs: &[T], tau: f64) -> T {
-    core::eval::evaluate_derivative(coeffs, tau)
+    chebyshev::eval::evaluate_derivative(coeffs, tau)
 }
 
-/// Backward-compatible root helper for roots of `T_N` on `[-1, 1]`.
+/// Return the roots of `T_N` on `[-1, 1]`.
 #[inline]
 pub fn chebyshev_roots<const N: usize>() -> [f64; N] {
-    core::nodes::nodes(NodeKind::Roots)
+    chebyshev::nodes::nodes(NodeKind::Roots)
 }
 
-/// Backward-compatible root-node helper.
+/// Return the first-kind Chebyshev root nodes.
 #[inline]
 pub fn nodes<const N: usize>() -> [f64; N] {
-    core::nodes::nodes(NodeKind::Roots)
+    chebyshev::nodes::nodes(NodeKind::Roots)
 }
 
-/// Backward-compatible mapped root-node helper.
+/// Return the first-kind Chebyshev root nodes mapped to a scalar interval.
 #[inline]
 pub fn nodes_mapped<const N: usize>(start: f64, end: f64) -> [f64; N] {
     let domain = Domain::new(start, end);
-    core::nodes::nodes_mapped(domain, NodeKind::Roots)
+    chebyshev::nodes::nodes_mapped(domain, NodeKind::Roots)
 }
 
-/// Backward-compatible mapped roots helper.
+/// Return the Chebyshev root nodes for the given scalar interval.
 #[inline]
 pub fn nodes_mapped_interval<const N: usize>(start: f64, end: f64) -> [f64; N] {
     let domain = Domain::new(start, end);
-    core::nodes::nodes_mapped(domain, NodeKind::Roots)
+    chebyshev::nodes::nodes_mapped(domain, NodeKind::Roots)
 }
 
-/// Backward-compatible typed mapped roots helper.
+/// Return the Chebyshev root nodes for the given typed interval.
 #[inline]
 pub fn nodes_mapped_t<Tt: ChebyTime, const N: usize>(start: Tt, end: Tt) -> [Tt; N] {
     let domain = Domain::new(start, end);
-    core::nodes::nodes_mapped(domain, NodeKind::Roots)
+    chebyshev::nodes::nodes_mapped(domain, NodeKind::Roots)
 }
 
-/// Backward-compatible root-node name.
+/// Return the first-kind Chebyshev root nodes.
 #[inline]
 pub fn nodes_roots<const N: usize>() -> [f64; N] {
-    core::nodes::nodes(NodeKind::Roots)
+    chebyshev::nodes::nodes(NodeKind::Roots)
 }
 
-/// Backward-compatible fitting helper returning raw coefficients.
+/// Fit Chebyshev coefficients to a function over a scalar interval.
 #[cfg(feature = "approx")]
 #[inline]
 pub fn fit_from_fn<T: ChebyScalar, const N: usize>(
@@ -104,10 +96,10 @@ pub fn fit_from_fn<T: ChebyScalar, const N: usize>(
     start: f64,
     end: f64,
 ) -> [T; N] {
-    approx::fit::fit_from_fn_on(Domain::new(start, end), f).into_coeffs()
+    chebyshev::fit::fit_from_fn_on(Domain::new(start, end), f).into_coeffs()
 }
 
-/// Backward-compatible typed fitting helper returning raw coefficients.
+/// Fit Chebyshev coefficients to a function over a typed interval.
 #[cfg(feature = "approx")]
 #[inline]
 pub fn fit_from_fn_t<T: ChebyScalar, X: ChebyTime, const N: usize>(
@@ -115,5 +107,5 @@ pub fn fit_from_fn_t<T: ChebyScalar, X: ChebyTime, const N: usize>(
     start: X,
     end: X,
 ) -> [T; N] {
-    approx::fit::fit_from_fn_on(Domain::new(start, end), f).into_coeffs()
+    chebyshev::fit::fit_from_fn_on(Domain::new(start, end), f).into_coeffs()
 }

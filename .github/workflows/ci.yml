@@ -1,4 +1,4 @@
-name: cheby CI
+name: Sinum CI
 
 on:
   push:
@@ -32,11 +32,12 @@ jobs:
       - run: cargo check --no-default-features
       - run: cargo check --no-default-features --features alloc
       - run: cargo check --no-default-features --features std
-      - name: Check no_std + alloc target (thumbv7em-none-eabihf)
+      - name: Check no_std features on thumbv7em-none-eabihf
         run: >
           cargo check
           --target thumbv7em-none-eabihf
-          --no-default-features --features alloc
+          --no-default-features
+          --features approx,adaptive,minimax,calculus,piecewise,quadrature,spectral,serde,binary
 
   fmt:
     name: Format
@@ -70,6 +71,10 @@ jobs:
           toolchain: 1.97.1
       - run: cargo test --all-targets --all-features
       - run: cargo test --doc --all-features
+      - run: cargo test --doc --no-default-features
+      - run: cargo doc --all-features --no-deps
+        env:
+          RUSTDOCFLAGS: -D warnings
 
   audit:
     name: Audit & Deny

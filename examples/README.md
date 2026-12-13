@@ -1,4 +1,4 @@
-# cheby examples
+# sinum examples
 
 All examples are runnable with `cargo run --example <name> [--features ...]`.
 Examples whose subsystem requires a Cargo feature have a `required-features`

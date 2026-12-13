@@ -17,7 +17,7 @@
 
 use alloc::vec::Vec;
 
-use crate::core::{ChebyError, ChebySeriesDyn};
+use crate::approximation::chebyshev::{ChebyError, ChebySeriesDyn};
 use crate::io::metadata::FORMAT_VERSION;
 
 const HEADER_LEN: usize = 12;

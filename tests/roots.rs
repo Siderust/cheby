@@ -1,8 +1,8 @@
 //! Comprehensive tests for dynamic Chebyshev root finding.
 
-use cheby::approx::fit::fit_dyn_from_fn;
-use cheby::{ChebyError, ChebySeriesDyn, Domain, RootOptions};
 use proptest::prelude::*;
+use sinum::approximation::chebyshev::fit::fit_dyn_from_fn;
+use sinum::{ChebyError, ChebySeriesDyn, Domain, RootOptions};
 
 fn opts() -> RootOptions {
     RootOptions {
@@ -162,7 +162,7 @@ fn shifted_constant_finds_offset_roots() {
 fn domain_mapped_roots() {
     let domain = Domain::new(0.0_f64, 10.0);
     let series = fit_dyn_from_fn(10, |tau| tau - 0.0).unwrap();
-    let on = cheby::ChebySeriesDynOn::new(domain, series);
+    let on = sinum::ChebySeriesDynOn::new(domain, series);
     let roots = on.roots_with(opts());
     assert_eq!(roots.len(), 1);
     assert!((roots[0] - 5.0).abs() < 1e-8);
@@ -264,13 +264,13 @@ proptest! {
 
 #[test]
 fn fixed_and_dynamic_fit_agree_on_samples() {
-    use cheby::approx::fit::{fit_coeffs, fit_coeffs_dyn, fit_from_fn};
+    use sinum::approximation::chebyshev::fit::{fit_coeffs, fit_coeffs_dyn, fit_from_fn};
     let values: [f64; 8] = core::array::from_fn(|k| {
         let n = 8.0;
         let x = (std::f64::consts::PI * (2.0 * k as f64 + 1.0) / (2.0 * n)).cos();
         x.sin()
     });
-    let xs = cheby::nodes::<8>();
+    let xs = sinum::nodes::<8>();
     let fixed = fit_coeffs(&values);
     let dynamic = fit_coeffs_dyn(&values, &xs);
     for (a, b) in fixed.iter().zip(dynamic.iter()) {

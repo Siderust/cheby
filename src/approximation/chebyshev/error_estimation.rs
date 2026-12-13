@@ -1,6 +1,6 @@
 //! Coefficient-tail error estimates.
 
-use crate::core::ChebyScalar;
+use crate::approximation::chebyshev::ChebyScalar;
 
 /// Sum of magnitudes from `from` to the end of the coefficient slice.
 #[inline]

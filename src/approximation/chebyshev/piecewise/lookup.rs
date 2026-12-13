@@ -1,6 +1,9 @@
 //! Segment lookup helpers.
 
-use crate::core::ChebyTime;
+#[cfg(not(feature = "std"))]
+use qtty::Real;
+
+use crate::approximation::chebyshev::ChebyTime;
 
 /// Compute a uniform segment index for `x`.
 #[inline]

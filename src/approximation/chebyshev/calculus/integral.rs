@@ -1,8 +1,10 @@
 //! Integral helpers.
 
-use crate::core::{ChebyError, ChebyScalar, ChebySeries, ChebySeriesOn, ChebyTime, Domain};
+use crate::approximation::chebyshev::{
+    ChebyError, ChebyScalar, ChebySeries, ChebySeriesOn, ChebyTime, Domain,
+};
 
-pub use crate::core::IntegrateWith;
+pub use crate::approximation::chebyshev::IntegrateWith;
 
 /// A precomputed antiderivative shifted so that its value at the domain
 /// start is zero.

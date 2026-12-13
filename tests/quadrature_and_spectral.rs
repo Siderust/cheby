@@ -3,9 +3,9 @@
 #![cfg(all(feature = "quadrature", feature = "spectral"))]
 
 use approx::assert_abs_diff_eq;
-use cheby::core::{Domain, NodeKind};
-use cheby::quadrature::{clenshaw_curtis, gauss_chebyshev};
-use cheby::spectral::{chebyshev_differentiation_matrix, collocation_points};
+use sinum::approximation::chebyshev::{Domain, NodeKind};
+use sinum::quadrature::{clenshaw_curtis, gauss_chebyshev};
+use sinum::spectral::{chebyshev_differentiation_matrix, collocation_points};
 
 #[test]
 fn clenshaw_curtis_integrates_polynomial() {
@@ -74,7 +74,7 @@ fn spectral_differentiation_zero_on_constant() {
 
 #[test]
 fn lobatto_nodes_are_endpoints_inclusive() {
-    let nodes: [f64; 5] = cheby::core::nodes::nodes(NodeKind::GaussLobatto);
+    let nodes: [f64; 5] = sinum::approximation::chebyshev::nodes::nodes(NodeKind::GaussLobatto);
     assert_abs_diff_eq!(nodes[0], 1.0, epsilon = 1e-15);
     assert_abs_diff_eq!(nodes[4], -1.0, epsilon = 1e-15);
 }

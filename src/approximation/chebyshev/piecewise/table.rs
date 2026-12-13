@@ -1,10 +1,15 @@
 //! Segment tables.
 
+#[cfg(not(feature = "std"))]
+use qtty::Real;
+
 use alloc::vec::Vec;
 
-use crate::approx::fit;
-use crate::core::{ChebyError, ChebyScalar, ChebySeries, ChebyTime, DifferentiateWith, Domain};
-use crate::piecewise::{lookup, ChebySegment};
+use crate::approximation::chebyshev::fit;
+use crate::approximation::chebyshev::piecewise::{lookup, ChebySegment};
+use crate::approximation::chebyshev::{
+    ChebyError, ChebyScalar, ChebySeries, ChebyTime, DifferentiateWith, Domain,
+};
 
 /// A uniform table of Chebyshev segments.
 ///

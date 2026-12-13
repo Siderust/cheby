@@ -3,7 +3,7 @@
 //! Run with:
 //! `cargo run --example segment_table`
 
-use cheby::ChebySegmentTable;
+use sinum::ChebySegmentTable;
 
 fn main() {
     // Model function for demo purposes.

@@ -15,7 +15,7 @@
 //! # Performance
 //!
 //! Uniform tables locate the active segment in `O(1)`; adaptive tables in
-//! `O(log S)` via [`core::slice::binary_search_by`]. Per-segment evaluation
+//! `O(log S)` via [`slice::binary_search_by`]. Per-segment evaluation
 //! is `O(N)` Clenshaw.
 
 pub mod adaptive;
