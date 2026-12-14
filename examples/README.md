@@ -21,6 +21,10 @@ Fit and evaluate while preserving `qtty::Quantity` units.
 
 ## Scalar event windows
 
+These examples estimate active intervals from sampled signals. Each uses a
+step smaller than the relevant active intervals and inactive gaps. Coarser
+sampling can miss an interval or bridge an inactive gap.
+
 ### `event_windows`
 Collect multiple lobes of a sine wave, using independent search and boundary
 tolerances. Run with `cargo run --example event_windows --features alloc`.

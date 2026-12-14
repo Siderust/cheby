@@ -2,14 +2,13 @@
 // Copyright (C) 2026 Vallés Puig, Ramon
 
 //! Fixed-step scalar event detection with bracketed boundary refinement.
-
 //!
-//! A signal is active where it satisfies [`ActiveSign`]. Both signed zeros
-//! count as active, so a resolved zero plateau belongs to either sign's
-//! active set. Windows are closed, clipped to the query domain, and have
-//! distinct, increasing endpoints. An isolated active contact, including
-//! a tangency or a contact at a query endpoint, has zero duration and is
-//! omitted. A zero inside an otherwise active interval leaves it connected.
+//! The active set consists of coordinates where the signal satisfies
+//! [`ActiveSign`]. Both signed zeros count as active, so the active set
+//! includes zero plateaus and isolated zeros. This search estimates windows
+//! in the active set from sampled values. It emits closed windows with
+//! distinct, increasing endpoints within the query domain. An estimated
+//! window whose endpoints coincide is discarded.
 //!
 //! # Sampling and boundary accuracy
 //!
@@ -24,10 +23,13 @@
 //! Refinement stops when the computed bracket width is at most the domain
 //! tolerance. The returned coordinate is the active endpoint, so a resolved
 //! boundary lies within that width of it, subject to coordinate roundoff.
-//! The stopping rule uses domain width alone. Small residuals can coexist
-//! with large coordinate errors for a flat signal. If the evaluator
-//! is approximate, the result applies to its computed signs. Translating
-//! those bounds to an underlying model requires independent error and
+//! The stopping rule uses domain width alone. An overflowing width is
+//! treated as wider than any finite tolerance, so refinement can continue
+//! if a finite interior midpoint exists. If rounding leaves no interior
+//! midpoint while the bracket is too wide, refinement reports stagnation.
+//! Small residuals can coexist with large coordinate errors for a flat
+//! signal. With an approximate evaluator, the result applies to its computed
+//! signs. Bounds for the underlying model require independent error and
 //! conditioning information.
 //!
 //! # Detection limits
@@ -41,11 +43,13 @@
 //! scan samples. Floating-point addition can round the actual gap relative to
 //! the requested step. Activity at the domain endpoints is sampled directly.
 //!
-//! A pair that encloses multiple transitions can hide short windows, short
-//! inactive gaps, or rapid oscillations. Even a sampled active interval can
-//! collapse to a single coordinate at coarse boundary tolerance. Windows
-//! are approximations under the sampling assumptions. Tangencies and general
-//! black-box completeness require stronger information about the signal.
+//! A pair that encloses multiple transitions can hide short active windows
+//! or rapid oscillations. An unresolved inactive gap between active samples
+//! can join separate active intervals or produce a false positive window.
+//! For example, consecutive samples that land on two isolated tangencies
+//! can produce a positive-width estimate even though the signal is inactive
+//! between them. Conversely, a coarse boundary tolerance can collapse a
+//! sampled active interval to a single coordinate, which is discarded.
 //!
 //! # Cost and representations
 //!
@@ -216,7 +220,10 @@ impl<X> SearchOptions<X> {
     }
 }
 
-/// An estimated closed active interval with strictly increasing endpoints.
+/// A closed, positive-width estimate of an active interval.
+///
+/// Unresolved inactive gaps between samples can lie inside an emitted window.
+/// See the [module's detection limits](self#detection-limits).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Window<X> {
     /// Included start coordinate.
@@ -301,7 +308,11 @@ impl<X: fmt::Debug, E: core::error::Error + 'static> core::error::Error for Sear
     }
 }
 
-/// Scan a closed domain and emit active windows in increasing order.
+/// Scan a closed domain and emit estimated active windows in increasing order.
+///
+/// Consecutive active samples can span an unresolved inactive gap, including
+/// the gap between isolated tangencies. A window is emitted only when its
+/// estimated endpoints are distinct. See the [module's detection limits](self#detection-limits).
 ///
 /// The scan starts at the lower endpoint, repeatedly adds the step, and
 /// samples the upper endpoint exactly. Adjacent samples with different
@@ -421,7 +432,7 @@ fn refine_transition<X: EventCoordinate, E>(
     Ok(if start_active { start } else { end })
 }
 
-/// Collect the ordered windows produced by [scan_windows].
+/// Collect the ordered window estimates produced by [scan_windows].
 ///
 /// Requires the `alloc` feature. An error discards any partially collected
 /// result. Evaluation, configuration, and termination errors are the same as

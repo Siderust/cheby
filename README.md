@@ -196,15 +196,16 @@ same fitted signal.
 
 ## Scalar event windows
 
-Use `events::scan_windows` to stream closed active intervals over a bounded
-domain. It samples a scalar
-signal at a caller-selected step and bisects detected transitions to a
-separate coordinate tolerance. Qtty coordinates and signal values can use
-different units and representations.
+Use `events::scan_windows` to stream closed window estimates over a bounded
+domain. It samples a scalar signal at a caller-selected step and bisects
+detected transitions to a separate coordinate tolerance. Qtty coordinates and
+signal values can use different units and representations.
 
-Choose the search step based on the shortest active window or inactive gap
+Choose the search step based on the shortest active interval or inactive gap
 you need to resolve. Boundary refinement applies to discovered transitions.
-Several transitions between adjacent samples can hide a short window.
+Coarse sampling can miss short active intervals or bridge inactive gaps.
+Consecutive samples on isolated tangencies can even produce a false positive
+window.
 See the [event examples](https://github.com/Siderust/sinum/blob/main/examples/README.md#scalar-event-windows).
 
 ## Quadrature

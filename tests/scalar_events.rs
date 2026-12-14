@@ -175,7 +175,7 @@ fn close_crossings_can_be_hidden_by_coarse_sampling() {
 }
 
 #[test]
-fn isolated_tangencies_do_not_create_or_split_windows() {
+fn a_single_isolated_tangency_does_not_create_or_split_a_window() {
     let tangent = |x: f64| (x - 0.5).powi(2);
     for step in [0.25, 0.3] {
         let options = SearchOptions::new(step, 1e-8);
@@ -188,6 +188,28 @@ fn isolated_tangencies_do_not_create_or_split_windows() {
             }]
         );
     }
+}
+
+#[test]
+fn consecutive_sampled_tangencies_can_create_a_spurious_window() {
+    // The true nonnegative set consists of two isolated points. The scan
+    // sees adjacent zero samples and misses the inactive gap between them.
+    let signal = |x: f64| -((x - 0.25) * (x - 0.5)).powi(2);
+    assert_eq!(signal(0.25), 0.0);
+    assert_eq!(signal(0.5), 0.0);
+    assert!(signal(0.375) < 0.0);
+    assert_eq!(
+        windows(
+            0.0..=1.0,
+            NonNegative,
+            SearchOptions::new(0.25, 1e-8),
+            signal
+        ),
+        [Window {
+            start: 0.25,
+            end: 0.5
+        }]
+    );
 }
 
 #[test]

@@ -1,4 +1,7 @@
-//! Find when a linearly changing displacement lies inside a tolerance band.
+//! Estimate when a linearly changing displacement lies inside a tolerance band.
+//!
+//! The scan step is 0.125 seconds, shorter than the 0.5-second active interval.
+//! The boundaries are refined independently of that step.
 
 use core::convert::Infallible;
 
