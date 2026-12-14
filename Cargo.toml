@@ -69,85 +69,85 @@ harness = false
 required-features = ["full"]
 
 [[example]]
-name = "adaptive_fit"
-required-features = ["adaptive"]
+name = "02_basic_interpolation"
+required-features = ["approx"]
 
 [[example]]
-name = "minimax_exp"
-required-features = ["minimax"]
+name = "03_fit_sin"
+required-features = ["approx"]
 
 [[example]]
-name = "clenshaw_curtis_integral"
-required-features = ["quadrature"]
+name = "04_typed_quantities"
+required-features = ["piecewise"]
 
 [[example]]
-name = "spectral_differentiation"
-required-features = ["spectral"]
-
-[[example]]
-name = "binary_roundtrip"
-required-features = ["binary"]
-
-[[example]]
-name = "gauss_chebyshev"
-required-features = ["quadrature"]
-
-[[example]]
-name = "event_windows"
+name = "05_event_windows"
 required-features = ["alloc"]
 
 [[example]]
-name = "basic_interpolation"
-required-features = ["approx"]
+name = "08_ode_rk4"
+required-features = ["ode"]
 
 [[example]]
-name = "fit_sin"
-required-features = ["approx"]
+name = "09_ode_dopri5"
+required-features = ["ode"]
 
 [[example]]
-name = "star_alt_az_approximation"
-required-features = ["approx"]
+name = "10_ode_dop853_dense"
+required-features = ["ode"]
 
 [[example]]
-name = "angular_rate"
-required-features = ["calculus"]
+name = "11_ode_typed_distance"
+required-features = ["ode"]
 
 [[example]]
-name = "integral_position"
-required-features = ["calculus"]
-
-[[example]]
-name = "derivative_velocity"
+name = "12_derivative_velocity"
 required-features = ["approx", "calculus"]
 
 [[example]]
-name = "ephemeris_like_table"
+name = "13_integral_position"
+required-features = ["calculus"]
+
+[[example]]
+name = "14_adaptive_fit"
+required-features = ["adaptive"]
+
+[[example]]
+name = "15_minimax_exp"
+required-features = ["minimax"]
+
+[[example]]
+name = "16_segment_table"
 required-features = ["piecewise"]
 
 [[example]]
-name = "piecewise_trajectory"
+name = "17_piecewise_trajectory"
 required-features = ["piecewise"]
 
 [[example]]
-name = "segment_table"
+name = "18_ephemeris_like_table"
 required-features = ["piecewise"]
 
 [[example]]
-name = "typed_quantities"
-required-features = ["piecewise"]
+name = "19_clenshaw_curtis_integral"
+required-features = ["quadrature"]
 
 [[example]]
-name = "ode_rk4"
-required-features = ["ode"]
+name = "20_gauss_chebyshev"
+required-features = ["quadrature"]
 
 [[example]]
-name = "ode_dopri5"
-required-features = ["ode"]
+name = "21_spectral_differentiation"
+required-features = ["spectral"]
 
 [[example]]
-name = "ode_dop853_dense"
-required-features = ["ode"]
+name = "22_binary_roundtrip"
+required-features = ["binary"]
 
 [[example]]
-name = "ode_typed_distance"
-required-features = ["ode"]
+name = "23_angular_rate"
+required-features = ["calculus"]
+
+[[example]]
+name = "24_star_alt_az_approximation"
+required-features = ["approx"]

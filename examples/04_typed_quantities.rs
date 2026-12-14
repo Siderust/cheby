@@ -10,7 +10,7 @@
 //! time-unit context is preserved by the type system.
 //!
 //! Run with:
-//! `cargo run --example typed_quantities`
+//! `cargo run --example 04_typed_quantities`
 
 use qtty::{Kilometer, Second};
 use sinum::{fit_from_fn_t, ChebySegment};

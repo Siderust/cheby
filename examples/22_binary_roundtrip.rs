@@ -1,6 +1,6 @@
 //! Encode/decode a Chebyshev series via the binary I/O subsystem.
 //!
-//! Run with `cargo run --example binary_roundtrip --features binary`.
+//! Run with `cargo run --example 22_binary_roundtrip --features binary`.
 
 use sinum::approximation::chebyshev::ChebySeriesDyn;
 use sinum::io::binary::{decode_f64_series, encode_f64_series};

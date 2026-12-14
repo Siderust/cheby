@@ -3,7 +3,7 @@
 //! - `∫_{-1}^{1} 1/√(1−x²) dx = π`
 //! - `∫_{-1}^{1} cos(x)/√(1−x²) dx = π J₀(1)`
 //!
-//! Run with `cargo run --example gauss_chebyshev --features quadrature`.
+//! Run with `cargo run --example 20_gauss_chebyshev --features quadrature`.
 
 use sinum::quadrature::gauss_chebyshev;
 
