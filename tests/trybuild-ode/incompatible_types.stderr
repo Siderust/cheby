@@ -1,0 +1,68 @@
+error[E0308]: mismatched types
+  --> tests/trybuild-ode/incompatible_types.rs:10:60
+   |
+10 |     let _ = rk4_step(|_, _| Ok::<_, ()>(velocity), &start, Meter::new(0.1));
+   |             --------                                       ^^^^^^^^^^^^^^^ expected `Quantity<Second, {float}>`, found `Quantity<Meter, {float}>`
+   |             |
+   |             arguments to this function are incorrect
+   |
+   = note: expected struct `Quantity<Second, {float}>`
+              found struct `Quantity<Meter, {float}>`
+note: function defined here
+  --> src/ode/mod.rs
+   |
+   | pub fn rk4_step<X, S, E>(
+   |        ^^^^^^^^
+
+error[E0308]: mismatched types
+  --> tests/trybuild-ode/incompatible_types.rs:11:41
+   |
+11 |     let _ = rk4_step(|_, _| Ok::<_, ()>(Second::new(1.0)), &start, Second::new(0.1));
+   |                             ----------- ^^^^^^^^^^^^^^^^ expected `Quantity<Per<Meter, Second>, {float}>`, found `Quantity<Second, {float}>`
+   |                             |
+   |                             arguments to this enum variant are incorrect
+   |
+   = note: expected struct `Quantity<Per<Meter, Second>, {float}>`
+              found struct `Quantity<Second, {float}>`
+help: the type constructed contains `Quantity<Second, {float}>` due to the type of the argument passed
+  --> tests/trybuild-ode/incompatible_types.rs:11:29
+   |
+11 |     let _ = rk4_step(|_, _| Ok::<_, ()>(Second::new(1.0)), &start, Second::new(0.1));
+   |                             ^^^^^^^^^^^^----------------^
+   |                                         |
+   |                                         this argument influences the type of `Ok`
+note: tuple variant defined here
+  --> $RUST/core/src/result.rs
+
+error[E0308]: arguments to this method are incorrect
+  --> tests/trybuild-ode/incompatible_types.rs:13:23
+   |
+13 |     let _ = tolerance.normalized(start.state, start.state, Meter::new(0.002));
+   |                       ^^^^^^^^^^
+   |
+note: expected `Quantity<Second, {float}>`, found `Quantity<Meter, {float}>`
+  --> tests/trybuild-ode/incompatible_types.rs:13:34
+   |
+13 |     let _ = tolerance.normalized(start.state, start.state, Meter::new(0.002));
+   |                                  ^^^^^^^^^^^
+   = note: expected struct `Quantity<Second, {float}>`
+              found struct `Quantity<Meter, {float}>`
+note: expected `Quantity<Second, {float}>`, found `Quantity<Meter, {float}>`
+  --> tests/trybuild-ode/incompatible_types.rs:13:47
+   |
+13 |     let _ = tolerance.normalized(start.state, start.state, Meter::new(0.002));
+   |                                               ^^^^^^^^^^^
+   = note: expected struct `Quantity<Second, {float}>`
+              found struct `Quantity<Meter, {float}>`
+note: expected `Quantity<Second, {float}>`, found `Quantity<Meter, {float}>`
+  --> tests/trybuild-ode/incompatible_types.rs:13:60
+   |
+13 |     let _ = tolerance.normalized(start.state, start.state, Meter::new(0.002));
+   |                                                            ^^^^^^^^^^^^^^^^^
+   = note: expected struct `Quantity<Second, {float}>`
+              found struct `Quantity<Meter, {float}>`
+note: method defined here
+  --> src/ode/norm.rs
+   |
+   |     pub fn normalized(&self, old: V, new: V, error: V) -> f64 {
+   |            ^^^^^^^^^^

@@ -1,7 +1,7 @@
 //! Basic Chebyshev interpolation pipeline on `[-1, 1]`.
 //!
 //! Run with:
-//! `cargo run --example basic_interpolation`
+//! `cargo run --example 02_basic_interpolation`
 
 use sinum::{evaluate, fit_coeffs, nodes};
 

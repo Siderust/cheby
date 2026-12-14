@@ -1,7 +1,7 @@
 //! Compare the Chebyshev differentiation matrix against the analytic
 //! derivative of `sin(x)` at the Lobatto collocation nodes.
 //!
-//! Run with `cargo run --example spectral_differentiation --features spectral`.
+//! Run with `cargo run --example 21_spectral_differentiation --features spectral`.
 
 use sinum::spectral::{chebyshev_differentiation_matrix, collocation_points};
 

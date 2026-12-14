@@ -1,6 +1,6 @@
 //! Chebyshev node families.
 
-#[cfg(not(feature = "std"))]
+#[cfg(all(not(feature = "std"), not(test)))]
 use qtty::Transcendental;
 
 use super::{ChebyTime, Domain};

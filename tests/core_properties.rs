@@ -1,7 +1,11 @@
 use approx::assert_abs_diff_eq;
 use proptest::prelude::*;
+#[cfg(feature = "piecewise")]
 use sinum::approximation::chebyshev::piecewise::ChebySegmentTable;
-use sinum::approximation::chebyshev::{basis, nodes, ChebySeries, Domain, NodeKind};
+use sinum::approximation::chebyshev::{basis, ChebySeries, Domain};
+#[cfg(feature = "approx")]
+use sinum::approximation::chebyshev::{nodes, NodeKind};
+#[cfg(feature = "approx")]
 use sinum::interpolation::BarycentricInterpolator;
 
 proptest! {
@@ -24,6 +28,7 @@ proptest! {
 }
 
 #[test]
+#[cfg(feature = "approx")]
 fn interpolation_reproduces_samples() {
     const N: usize = 9;
     let xs = nodes::<N>(NodeKind::Roots);
@@ -35,6 +40,7 @@ fn interpolation_reproduces_samples() {
 }
 
 #[test]
+#[cfg(feature = "approx")]
 fn interpolation_single_node_is_constant_even_at_zero() {
     // Regression: a single node at zero used to make `scale == 0`, producing
     // a NaN division during evaluation instead of the constant interpolant.
@@ -45,6 +51,7 @@ fn interpolation_single_node_is_constant_even_at_zero() {
 }
 
 #[test]
+#[cfg(feature = "approx")]
 fn interpolation_chebyshev_roots_constructor_matches_generic() {
     use sinum::approximation::chebyshev::{nodes_mapped, Domain, NodeKind};
     const N: usize = 12;
@@ -64,6 +71,7 @@ fn interpolation_chebyshev_roots_constructor_matches_generic() {
 }
 
 #[test]
+#[cfg(feature = "approx")]
 fn interpolation_lobatto_constructor_reproduces_samples() {
     use sinum::approximation::chebyshev::{nodes_mapped, Domain, NodeKind};
     const N: usize = 9;
@@ -90,6 +98,7 @@ fn derivative_of_integral_recovers_series_approximately() {
 }
 
 #[test]
+#[cfg(feature = "piecewise")]
 fn piecewise_lookup_chooses_correct_segment() {
     let table: ChebySegmentTable<f64, f64, 5> = ChebySegmentTable::from_fn(|x| x, 0.0, 4.0, 1.0);
     assert_abs_diff_eq!(table.get_segment(0.25).unwrap().domain().start(), 0.0);

@@ -30,6 +30,7 @@ minimax = ["approx", "alloc"]
 calculus = []
 piecewise = ["alloc", "approx"]
 
+ode = []
 quadrature = []
 spectral = ["calculus", "alloc"]
 
@@ -44,6 +45,7 @@ full = [
     "minimax",
     "calculus",
     "piecewise",
+    "ode",
     "quadrature",
     "spectral",
     "serde",
@@ -67,29 +69,85 @@ harness = false
 required-features = ["full"]
 
 [[example]]
-name = "adaptive_fit"
+name = "02_basic_interpolation"
+required-features = ["approx"]
+
+[[example]]
+name = "03_fit_sin"
+required-features = ["approx"]
+
+[[example]]
+name = "04_typed_quantities"
+required-features = ["piecewise"]
+
+[[example]]
+name = "05_event_windows"
+required-features = ["alloc"]
+
+[[example]]
+name = "08_ode_rk4"
+required-features = ["ode"]
+
+[[example]]
+name = "09_ode_dopri5"
+required-features = ["ode"]
+
+[[example]]
+name = "10_ode_dop853_dense"
+required-features = ["ode"]
+
+[[example]]
+name = "11_ode_typed_distance"
+required-features = ["ode"]
+
+[[example]]
+name = "12_derivative_velocity"
+required-features = ["approx", "calculus"]
+
+[[example]]
+name = "13_integral_position"
+required-features = ["calculus"]
+
+[[example]]
+name = "14_adaptive_fit"
 required-features = ["adaptive"]
 
 [[example]]
-name = "minimax_exp"
+name = "15_minimax_exp"
 required-features = ["minimax"]
 
 [[example]]
-name = "clenshaw_curtis_integral"
+name = "16_segment_table"
+required-features = ["piecewise"]
+
+[[example]]
+name = "17_piecewise_trajectory"
+required-features = ["piecewise"]
+
+[[example]]
+name = "18_ephemeris_like_table"
+required-features = ["piecewise"]
+
+[[example]]
+name = "19_clenshaw_curtis_integral"
 required-features = ["quadrature"]
 
 [[example]]
-name = "spectral_differentiation"
+name = "20_gauss_chebyshev"
+required-features = ["quadrature"]
+
+[[example]]
+name = "21_spectral_differentiation"
 required-features = ["spectral"]
 
 [[example]]
-name = "binary_roundtrip"
+name = "22_binary_roundtrip"
 required-features = ["binary"]
 
 [[example]]
-name = "gauss_chebyshev"
-required-features = ["quadrature"]
+name = "23_angular_rate"
+required-features = ["calculus"]
 
 [[example]]
-name = "event_windows"
-required-features = ["alloc"]
+name = "24_star_alt_az_approximation"
+required-features = ["approx"]

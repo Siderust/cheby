@@ -1,7 +1,7 @@
 //! Piecewise Chebyshev approximation over a time range.
 //!
 //! Run with:
-//! `cargo run --example segment_table`
+//! `cargo run --example 16_segment_table`
 
 use sinum::ChebySegmentTable;
 

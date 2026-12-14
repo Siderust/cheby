@@ -1,86 +1,110 @@
 # sinum examples
 
-All examples are runnable with `cargo run --example <name> [--features ...]`.
+Use the full numbered name when running an example, such as
+`cargo run --example 01_basic_series`.
 Examples whose subsystem requires a Cargo feature have a `required-features`
 entry in `Cargo.toml`; the table at the bottom maps each example to the
 features it needs.
 
 ## Core evaluation and fitting
 
-### `basic_series`
+### `01_basic_series`
 Build a `ChebySeries` by hand and evaluate it.
 
-### `basic_interpolation`
+### `02_basic_interpolation`
 End-to-end interpolation on `[-1, 1]`: nodes, sample, fit, evaluate, error.
 
-### `fit_sin`
+### `03_fit_sin`
 Fixed-size fit of `sin` over a typed time domain.
 
-### `typed_quantities`
+### `04_typed_quantities`
 Fit and evaluate while preserving `qtty::Quantity` units.
 
 ## Scalar event windows
 
-### `event_windows`
+### `05_event_windows`
 Collect best-effort sine lobes with independent discovery and refinement controls.
-Run with `cargo run --example event_windows --features alloc`.
+Run with `cargo run --example 05_event_windows --features alloc`.
 
-### `typed_event_windows`
+### `06_typed_event_windows`
 Stream the interval when displacement lies in a prescribed band. The
 closed-form crossings give minimum widths in seconds, and the signal is in
 meters. Use the completion record to interpret the collected window under
-those assumptions. Run with `cargo run --no-default-features --example typed_event_windows`.
+those assumptions. Run with `cargo run --no-default-features --example 06_typed_event_windows`.
 
-### `event_detection_limits`
+### `07_event_detection_limits`
 Use a quadratic with two known crossings to compare a coarse scan that
 misses the active interval with a conditional scan that resolves it.
 The example also handles a rejected sampling gap.
-Run with `cargo run --no-default-features --example event_detection_limits`.
+Run with `cargo run --no-default-features --example 07_event_detection_limits`.
+
+## ODE integration (`ode`)
+
+Run any example below with `cargo run --no-default-features --features ode --example <name>`.
+
+### `08_ode_rk4`
+
+Integrate a non-autonomous polynomial on a fixed grid with a clipped last step.
+
+### `09_ode_dopri5`
+
+Resolve exponential decay with a rejected initial trial and inspect the work
+counts at the requested endpoint.
+
+### `10_ode_dop853_dense`
+
+Integrate a harmonic oscillator and check endpoint and midpoint accuracy
+against cosine using the adaptive method's cubic Hermite output.
+
+### `11_ode_typed_distance`
+
+Integrate time and deposited mass over distance. Typed derivative and
+component tolerances preserve independent units throughout the integration.
 
 ## Derivatives and integrals (`calculus`)
 
-### `derivative_velocity`
+### `12_derivative_velocity`
 Differentiate a position series to recover a typed velocity.
 
-### `integral_position`
+### `13_integral_position`
 Integrate a velocity series to recover a typed position.
 
 ## Adaptive and minimax fitting (`adaptive`, `minimax`)
 
-### `adaptive_fit`
+### `14_adaptive_fit`
 Refine a fit until a target tolerance is met (`adaptive` feature).
 
-### `minimax_exp`
+### `15_minimax_exp`
 Minimise the L∞ error for `exp` using Remez exchange (`minimax` feature).
 
 ## Piecewise tables (`piecewise`)
 
-### `segment_table`
+### `16_segment_table`
 Uniform piecewise table over a typed domain with metadata.
 
-### `piecewise_trajectory`
+### `17_piecewise_trajectory`
 A typed multi-segment trajectory with per-segment evaluation.
 
-### `ephemeris_like_table`
+### `18_ephemeris_like_table`
 Builds a piecewise table reminiscent of an ephemeris layout.
 
 ## Quadrature (`quadrature`)
 
-### `clenshaw_curtis_integral`
+### `19_clenshaw_curtis_integral`
 Clenshaw-Curtis quadrature of `sin` on `[0, π]`.
 
-### `gauss_chebyshev`
+### `20_gauss_chebyshev`
 Gauss-Chebyshev recovers `π` and `π·J₀(1)`.
 
 ## Spectral differentiation (`spectral`)
 
-### `spectral_differentiation`
+### `21_spectral_differentiation`
 Build the Chebyshev differentiation matrix and verify it against
 `d/dx sin(x) = cos(x)` at the Lobatto nodes.
 
 ## Binary I/O (`binary`)
 
-### `binary_roundtrip`
+### `22_binary_roundtrip`
 Encode an `f64` series, decode it, and demonstrate that a flipped byte is
 rejected by the checksum.
 
@@ -88,23 +112,25 @@ rejected by the checksum.
 
 These illustrate downstream usage and rely on default features only:
 
-### `angular_rate`
+### `23_angular_rate`
 Differentiate an angle series to recover an angular rate.
 
-### `star_alt_az_approximation`
+### `24_star_alt_az_approximation`
 Toy approximation of an alt/az curve using a piecewise table.
 
 ## Feature-to-example map
 
 | Feature       | Examples |
 |---------------|----------|
-| `std` (default) | `basic_series`, `basic_interpolation`, `fit_sin`, `typed_quantities`, `angular_rate` |
-| `calculus` (default) | `derivative_velocity`, `integral_position` |
-| `piecewise` (default) | `segment_table`, `piecewise_trajectory`, `ephemeris_like_table`, `star_alt_az_approximation` |
-| Core          | `typed_event_windows`, `event_detection_limits` |
-| `alloc`        | `event_windows` |
-| `adaptive`     | `adaptive_fit` |
-| `minimax`      | `minimax_exp` |
-| `quadrature`   | `clenshaw_curtis_integral`, `gauss_chebyshev` |
-| `spectral`     | `spectral_differentiation` |
-| `binary`       | `binary_roundtrip` |
+| Core | `01_basic_series`, `06_typed_event_windows`, `07_event_detection_limits` |
+| `approx` (default) | `02_basic_interpolation`, `03_fit_sin`, `24_star_alt_az_approximation` |
+| `calculus` (default) | `13_integral_position`, `23_angular_rate` |
+| `approx`, `calculus` (default) | `12_derivative_velocity` |
+| `piecewise` (default) | `04_typed_quantities`, `16_segment_table`, `17_piecewise_trajectory`, `18_ephemeris_like_table` |
+| `alloc`        | `05_event_windows` |
+| `adaptive`     | `14_adaptive_fit` |
+| `minimax`      | `15_minimax_exp` |
+| `ode` | `08_ode_rk4`, `09_ode_dopri5`, `10_ode_dop853_dense`, `11_ode_typed_distance` |
+| `quadrature`   | `19_clenshaw_curtis_integral`, `20_gauss_chebyshev` |
+| `spectral`     | `21_spectral_differentiation` |
+| `binary`       | `22_binary_roundtrip` |

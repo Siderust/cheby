@@ -48,7 +48,9 @@ use alloc::vec;
 use alloc::vec::Vec;
 
 #[cfg(not(feature = "std"))]
-use qtty::{Real, Transcendental};
+use qtty::Real;
+#[cfg(all(not(feature = "std"), not(test)))]
+use qtty::Transcendental;
 
 use super::{ChebyError, ChebySeriesDyn, ChebySeriesDynOn, ChebyTime};
 
@@ -633,9 +635,11 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(feature = "approx")]
     use crate::approximation::chebyshev::fit::fit_dyn_from_fn;
 
     #[test]
+    #[cfg(feature = "approx")]
     fn quadratic_roots_on_unit_interval() {
         let poly = fit_dyn_from_fn(12, |x| x * x - 0.25).unwrap();
         let roots = poly.roots();
@@ -646,6 +650,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "approx")]
     fn tail_norm_uses_last_coefficients() {
         let poly = fit_dyn_from_fn(8, |x| 2.0 * x * x - 1.0).unwrap();
         assert!(poly.tail_norm(4).is_finite());
@@ -653,6 +658,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "approx")]
     fn shift_constant_moves_evaluation() {
         let poly = fit_dyn_from_fn(6, |x| x).unwrap();
         let shifted = poly.shifted_constant(2.0);
@@ -660,6 +666,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "approx")]
     fn triple_root_fitted() {
         let p = fit_dyn_from_fn(16, |x| (x + 0.2).powi(3)).unwrap();
         let opts = RootOptions {
@@ -778,6 +785,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "approx")]
     fn fallback_refinement_helpers_cover_success_and_failure_paths() {
         let opts = RootOptions {
             unit_tol: 1e-10,
@@ -809,6 +817,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "approx")]
     fn domain_mapped_roots_are_exercised() {
         let series = fit_dyn_from_fn(8, |x| x).unwrap();
         let mapped = ChebySeriesDynOn::new(crate::Domain::new(10.0, 20.0), series);

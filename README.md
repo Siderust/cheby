@@ -10,9 +10,9 @@
 Sinum is Siderust's numerical analysis foundation. It owns reusable algorithms
 for approximation, interpolation, differentiation, quadrature, ordinary
 differential equations, root finding, optimization, and numerical error
-control. The implemented methods in this version use first-kind Chebyshev
-series, barycentric polynomial interpolation, Chebyshev quadrature and
-spectral collocation, and fixed-step scalar event detection.
+control. Implemented methods include first-kind Chebyshev series, barycentric
+interpolation, Chebyshev quadrature, spectral collocation, scalar event search,
+and explicit Runge–Kutta integration.
 
 [qtty](https://github.com/Siderust/qtty) supplies physical quantity and unit
 types. Callers supply functions, values, domains, and numerical controls.
@@ -31,6 +31,7 @@ and application workflows stay in the corresponding domain libraries.
 | `approximation::chebyshev` | Basis, typed domains, nodes, Clenshaw evaluation, coefficient fitting, adaptive and minimax approximation, series roots, calculus, and piecewise tables |
 | `events` | Fixed-step search and bisection for sign-defined active windows |
 | `interpolation` | Barycentric interpolation of sampled values, with closed-form weights for Chebyshev nodes |
+| `ode` | Typed RK4, DOPRI5, DOP853, and cubic Hermite dense output |
 | `quadrature` | Clenshaw–Curtis and weighted Gauss–Chebyshev integration |
 | `spectral` | Chebyshev collocation and differentiation matrices |
 | `io` | Feature-gated coefficient serialization and metadata |
@@ -216,6 +217,20 @@ With `alloc`, `find_windows` and `find_windows_conditionally` collect the
 corresponding streams. See the [event examples](examples/README.md#scalar-event-windows)
 and the [event contract](https://docs.rs/sinum/latest/sinum/events/index.html).
 
+## Ordinary differential equations
+
+Enable `ode` for smooth nonstiff initial-value problems. Use `rk4_step`
+for a single signed step, `rk4_integrate` for a fixed-step interval, or
+`Adaptive` for tolerance-driven DOPRI5 or DOP853 integration in either
+direction. Accepted adaptive steps expose typed cubic Hermite dense output.
+
+Scalars, homogeneous arrays, and Qtty quantities can be used directly where
+their arithmetic closes. Implement `OdeState` for heterogeneous states and
+`Coordinate` for affine independent variables such as typed epochs. The
+solvers run with `default-features = false, features = ["ode"]`. See the
+[scientific contract](https://github.com/Siderust/sinum/blob/main/docs/ode.md)
+and [executable examples](https://github.com/Siderust/sinum/blob/main/examples/README.md#ode-integration-ode).
+
 ## Quadrature
 
 `quadrature` contains Chebyshev-related rules only: Clenshaw-Curtis style
@@ -245,6 +260,7 @@ Use `default-features = false` for the allocation-free, `no_std` base.
 - `alloc`: dynamic series, series roots, and collected event windows. Can be enabled without `std`.
 - `adaptive`: adaptive fitting.
 - `minimax`: Remez-style approximation.
+- `ode`: allocation-free explicit Runge–Kutta integration and step interpolation.
 - `quadrature`: Chebyshev quadrature.
 - `spectral`: collocation and differentiation matrices.
 - `serde`: serde support for supported table/metadata types.
