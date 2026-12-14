@@ -3,6 +3,102 @@
 
 //! Fixed-step scalar event detection with bracketed boundary refinement.
 
+//!
+//! A signal is active where it satisfies [`ActiveSign`]. Both signed zeros
+//! count as active, so a resolved zero plateau belongs to either sign's
+//! active set. Windows are closed, clipped to the query domain, and have
+//! distinct, increasing endpoints. An isolated active contact, including
+//! a tangency or a contact at a query endpoint, has zero duration and is
+//! omitted. A zero inside an otherwise active interval leaves it connected.
+//!
+//! # Sampling and boundary accuracy
+//!
+//! [`scan_windows`] compares the activity at consecutive scan samples. On
+//! seeing different states it bisects the interval, keeping one active and
+//! one inactive endpoint. With exact arithmetic the bracket width halves
+//! each iteration. For a continuous signal with a single crossover, the
+//! bracket encloses a zero. The same procedure locates a single predicate
+//! boundary at a zero plateau or at a discontinuity. A sign jump can have
+//! a boundary with no zero of the function.
+//!
+//! Refinement stops when the computed bracket width is at most the domain
+//! tolerance. The returned coordinate is the active endpoint, so a resolved
+//! boundary lies within that width of it, subject to coordinate roundoff.
+//! The stopping rule uses domain width alone. Small residuals can coexist
+//! with large coordinate errors for a flat signal. If the evaluator
+//! is approximate, the result applies to its computed signs. Translating
+//! those bounds to an underlying model requires independent error and
+//! conditioning information.
+//!
+//! # Detection limits
+//!
+//! The fixed step controls discovery, independently of the refinement
+//! tolerance. When each adjacent pair of scan coordinates encloses at most
+//! one activity transition, the scan brackets all transitions that separate
+//! an active interior from an inactive interior. A sufficient condition for
+//! isolated, alternating transitions is that each intervening active and
+//! inactive interval is strictly wider than the largest actual gap between
+//! scan samples. Floating-point addition can round the actual gap relative to
+//! the requested step. Activity at the domain endpoints is sampled directly.
+//!
+//! A pair that encloses multiple transitions can hide short windows, short
+//! inactive gaps, or rapid oscillations. Even a sampled active interval can
+//! collapse to a single coordinate at coarse boundary tolerance. Windows
+//! are approximations under the sampling assumptions. Tangencies and general
+//! black-box completeness require stronger information about the signal.
+//!
+//! # Cost and representations
+//!
+//! The streaming search uses constant auxiliary space and one evaluation per
+//! scan sample. Each detected transition adds at most one evaluation per
+//! bisection iteration and reuses both scan values. In exact arithmetic a
+//! bracket of width `w > tolerance` needs at most
+//! `ceil(log2(w / tolerance))` midpoint evaluations, subject to the configured
+//! budgets. The optional collecting interface stores one record per window.
+//!
+//! Coordinates and values may use independent types. Built-in implementations
+//! support `f32`, `f64`, and [`Quantity`] with either representation, with
+//! steps and tolerances in the coordinate type. The scanner uses linear
+//! coordinates and allocates no memory. For affine instants with a separate
+//! increment type, call it in offsets from an origin and map results back at
+//! the application boundary.
+//!
+//! Integer and exact-rational coordinates have different midpoint or overflow
+//! behavior and are outside the built-in contract. The value-side trait only
+//! requires finite, ordered sign comparisons, so user-defined value types
+//! need no coordinate arithmetic.
+//!
+//! ```
+//! use core::convert::Infallible;
+//! use sinum::events::{scan_windows, ActiveSign, SearchOptions, Window};
+//!
+//! let mut found = None;
+//! scan_windows(
+//!     0.0..=2.0,
+//!     ActiveSign::NonNegative,
+//!     SearchOptions::new(0.25, 1e-8),
+//!     |x| Ok::<_, Infallible>(x - 1.0),
+//!     |window| found = Some(window),
+//! ).unwrap();
+//! assert_eq!(found, Some(Window { start: 1.0, end: 2.0 }));
+//! ```
+//!
+//! Steps and tolerances use the same units as the domain.
+//!
+//! ```compile_fail,E0308
+//! use core::convert::Infallible;
+//! use qtty::{Meter, Second};
+//! use sinum::events::{scan_windows, ActiveSign, SearchOptions};
+//!
+//! scan_windows(
+//!     Second::new(0.0)..=Second::new(2.0),
+//!     ActiveSign::NonNegative,
+//!     SearchOptions::new(Second::new(0.25), Meter::new(0.001)),
+//!     |_| Ok::<_, Infallible>(Meter::new(1.0)),
+//!     |_| {},
+//! ).unwrap();
+//! ```
+
 use core::fmt;
 use core::ops::{Add, RangeInclusive, Sub};
 
@@ -99,6 +195,8 @@ pub struct SearchOptions<X> {
     /// Maximum total function calls, including both scan and refinement.
     pub max_evaluations: usize,
     /// Maximum midpoint evaluations for each transition bracket.
+    ///
+    /// Zero accepts brackets already within tolerance.
     pub max_refinements: usize,
 }
 
@@ -209,7 +307,9 @@ impl<X: fmt::Debug, E: core::error::Error + 'static> core::error::Error for Sear
 /// samples the upper endpoint exactly. Adjacent samples with different
 /// activity states bracket a transition. Bisection preserves those states
 /// and selects the active side of the final bracket as the boundary.
-/// A finite singleton domain evaluates once and emits no window.
+/// A finite singleton domain evaluates once and emits no window. The evaluator
+/// must return consistent values at each coordinate. Calls during refinement
+/// can occur out of coordinate order.
 /// Completed windows passed to the sink before an error remain visible.
 ///
 /// # Errors
@@ -323,7 +423,7 @@ fn refine_transition<X: EventCoordinate, E>(
 
 /// Collect the ordered windows produced by [scan_windows].
 ///
-/// Requires the alloc feature. An error discards any partially collected
+/// Requires the `alloc` feature. An error discards any partially collected
 /// result. Evaluation, configuration, and termination errors are the same as
 /// for [scan_windows].
 #[cfg(feature = "alloc")]

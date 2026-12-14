@@ -89,3 +89,7 @@ required-features = ["binary"]
 [[example]]
 name = "gauss_chebyshev"
 required-features = ["quadrature"]
+
+[[example]]
+name = "event_windows"
+required-features = ["alloc"]

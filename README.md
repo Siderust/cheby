@@ -11,9 +11,8 @@ Sinum is Siderust's numerical analysis foundation. It owns reusable algorithms
 for approximation, interpolation, differentiation, quadrature, ordinary
 differential equations, root finding, optimization, and numerical error
 control. The implemented methods in this version use first-kind Chebyshev
-series, barycentric polynomial interpolation, and Chebyshev quadrature and
-spectral collocation. General ODE integrators, root solvers, and optimizers
-are outside the current API.
+series, barycentric polynomial interpolation, Chebyshev quadrature and
+spectral collocation, and fixed-step scalar event detection.
 
 [qtty](https://github.com/Siderust/qtty) supplies physical quantity and unit
 types. Callers supply functions, values, domains, and numerical controls.
@@ -30,6 +29,7 @@ and application workflows stay in the corresponding domain libraries.
 | Module | Implemented methods |
 | --- | --- |
 | `approximation::chebyshev` | Basis, typed domains, nodes, Clenshaw evaluation, coefficient fitting, adaptive and minimax approximation, series roots, calculus, and piecewise tables |
+| `events` | Fixed-step search and bisection for sign-defined active windows |
 | `interpolation` | Barycentric interpolation of sampled values, with closed-form weights for Chebyshev nodes |
 | `quadrature` | Clenshaw–Curtis and weighted Gauss–Chebyshev integration |
 | `spectral` | Chebyshev collocation and differentiation matrices |
@@ -194,6 +194,19 @@ or shift the constant term without refitting via
 `ChebySeriesDyn::shifted_constant` when searching multiple level sets of the
 same fitted signal.
 
+## Scalar event windows
+
+Use `events::scan_windows` to stream closed active intervals over a bounded
+domain. It samples a scalar
+signal at a caller-selected step and bisects detected transitions to a
+separate coordinate tolerance. Qtty coordinates and signal values can use
+different units and representations.
+
+Choose the search step based on the shortest active window or inactive gap
+you need to resolve. Boundary refinement applies to discovered transitions.
+Several transitions between adjacent samples can hide a short window.
+See the [event examples](https://github.com/Siderust/sinum/blob/main/examples/README.md#scalar-event-windows).
+
 ## Quadrature
 
 `quadrature` contains Chebyshev-related rules only: Clenshaw-Curtis style
@@ -220,7 +233,7 @@ Use `default-features = false` for the allocation-free, `no_std` base.
 - `calculus`: coefficient-space differentiation and integration.
 - `piecewise`: piecewise series and tables. Enables `approx` and `alloc`.
 
-- `alloc`: dynamic series and series roots. Can be enabled without `std`.
+- `alloc`: dynamic series, series roots, and collected event windows. Can be enabled without `std`.
 - `adaptive`: adaptive fitting.
 - `minimax`: Remez-style approximation.
 - `quadrature`: Chebyshev quadrature.
@@ -238,6 +251,8 @@ including `f64` and `qtty::Quantity<U>`. The normalized coordinate, nodes,
 weights, and convergence arithmetic use `f64`. Typed calculus applies
 division or multiplication by the original coordinate width using qtty
 arithmetic. Minimax and series root finding operate on `f64` coefficients.
+Event search preserves native `f32` and `f64` precision for scalars and Qtty
+quantities and handles signal values using finite sign comparisons.
 
 Use finite increasing domains with representable width and coefficients.
 Adaptive tail tests and the Remez grid estimate accuracy on their sampling
