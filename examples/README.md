@@ -21,18 +21,21 @@ Fit and evaluate while preserving `qtty::Quantity` units.
 
 ## Scalar event windows
 
-These examples estimate active intervals from sampled signals. Each uses a
-step smaller than the relevant active intervals and inactive gaps. Coarser
-sampling can miss an interval or bridge an inactive gap.
-
 ### `event_windows`
-Collect multiple lobes of a sine wave, using independent search and boundary
-tolerances. Run with `cargo run --example event_windows --features alloc`.
+Collect best-effort sine lobes with independent discovery and refinement controls.
+Run with `cargo run --example event_windows --features alloc`.
 
 ### `typed_event_windows`
-Stream the interval when a displacement falls inside a band. The domain and
-both controls are in seconds, and the signal is in meters. Run with
-`cargo run --example typed_event_windows`.
+Stream the interval when displacement lies in a prescribed band. The
+closed-form crossings give minimum widths in seconds, and the signal is in
+meters. Use the completion record to interpret the collected window under
+those assumptions. Run with `cargo run --no-default-features --example typed_event_windows`.
+
+### `event_detection_limits`
+Use a quadratic with two known crossings to compare a coarse scan that
+misses the active interval with a conditional scan that resolves it.
+The example also handles a rejected sampling gap.
+Run with `cargo run --no-default-features --example event_detection_limits`.
 
 ## Derivatives and integrals (`calculus`)
 
@@ -98,7 +101,7 @@ Toy approximation of an alt/az curve using a piecewise table.
 | `std` (default) | `basic_series`, `basic_interpolation`, `fit_sin`, `typed_quantities`, `angular_rate` |
 | `calculus` (default) | `derivative_velocity`, `integral_position` |
 | `piecewise` (default) | `segment_table`, `piecewise_trajectory`, `ephemeris_like_table`, `star_alt_az_approximation` |
-| Core          | `typed_event_windows` |
+| Core          | `typed_event_windows`, `event_detection_limits` |
 | `alloc`        | `event_windows` |
 | `adaptive`     | `adaptive_fit` |
 | `minimax`      | `minimax_exp` |
