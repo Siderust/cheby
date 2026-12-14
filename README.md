@@ -201,12 +201,20 @@ domain. It samples a scalar signal at a caller-selected step and bisects
 detected transitions to a separate coordinate tolerance. Qtty coordinates and
 signal values can use different units and representations.
 
-Choose the search step based on the shortest active interval or inactive gap
-you need to resolve. Boundary refinement applies to discovered transitions.
 Coarse sampling can miss short active intervals or bridge inactive gaps.
-Consecutive samples on isolated tangencies can even produce a false positive
-window.
-See the [event examples](https://github.com/Siderust/sinum/blob/main/examples/README.md#scalar-event-windows).
+Boundary tolerance bounds coordinate error for a correctly isolated switch
+and does not control which switches are discovered.
+
+Use `events::scan_windows_conditionally` when you can establish positive
+minimum widths for both active runs and inactive runs in the query domain.
+The algorithm checks actual sample spacing and reports failed refinement or
+collapsed windows. A completed search is complete and sound under the
+caller's width and evaluator assumptions. Independent certification requires
+evidence over the entire domain and is outside this API.
+
+With `alloc`, `find_windows` and `find_windows_conditionally` collect the
+corresponding streams. See the [event examples](examples/README.md#scalar-event-windows)
+and the [event contract](https://docs.rs/sinum/latest/sinum/events/index.html).
 
 ## Quadrature
 

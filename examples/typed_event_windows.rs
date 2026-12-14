@@ -1,12 +1,12 @@
-//! Estimate when a linearly changing displacement lies inside a tolerance band.
+//! Locate when a linearly changing displacement lies inside a tolerance band.
 //!
-//! The scan step is 0.125 seconds, shorter than the 0.5-second active interval.
-//! The boundaries are refined independently of that step.
+//! The active run has width 0.5 seconds and both inactive runs are wider.
+//! The conditional scan checks the actual sample gaps against those bounds.
 
 use core::convert::Infallible;
 
 use qtty::{unit, Meter, Quantity, Second};
-use sinum::events::{scan_windows, ActiveSign, SearchOptions};
+use sinum::events::{scan_windows_conditionally, ActiveSign, MinimumRunWidths, SearchOptions};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let zero_time = Second::new(1.25);
@@ -15,15 +15,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let tolerance = Second::new(1e-8);
     let mut found = None;
 
-    scan_windows(
+    let complete = scan_windows_conditionally(
         Second::new(0.0)..=Second::new(2.3),
         ActiveSign::NonNegative,
         SearchOptions::new(Second::new(0.125), tolerance),
+        MinimumRunWidths {
+            active: Second::new(0.5),
+            inactive: Second::new(0.75),
+        },
         |time| Ok::<_, Infallible>(band - ((time - zero_time) * rate).abs()),
         |window| found = Some(window),
     )?;
 
     // The meter-valued signal crosses zero 0.25 seconds on each side of zero_time.
+    let tolerance = complete.boundary_tolerance();
     let window = found.expect("one window in the displacement band");
     assert!((window.start - Second::new(1.0)).abs() <= tolerance);
     assert!((window.end - Second::new(1.5)).abs() <= tolerance);
