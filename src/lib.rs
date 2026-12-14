@@ -10,6 +10,7 @@
 extern crate alloc;
 
 pub mod approximation;
+pub mod events;
 
 #[cfg(feature = "approx")]
 pub mod interpolation;
