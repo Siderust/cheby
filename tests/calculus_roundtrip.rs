@@ -1,8 +1,11 @@
 //! Calculus round-trip and integral correctness.
 
 use approx::assert_abs_diff_eq;
+#[cfg(all(feature = "approx", feature = "calculus"))]
 use sinum::approximation::chebyshev::fit::fit_from_fn_on;
-use sinum::approximation::chebyshev::{ChebySeries, Domain};
+use sinum::approximation::chebyshev::ChebySeries;
+#[cfg(feature = "calculus")]
+use sinum::approximation::chebyshev::Domain;
 
 #[test]
 fn integral_then_derivative_recovers_original() {
@@ -19,6 +22,7 @@ fn integral_then_derivative_recovers_original() {
 }
 
 #[test]
+#[cfg(all(feature = "approx", feature = "calculus"))]
 fn definite_integral_matches_analytic() {
     // ∫_{0}^{x} sin(t) dt = 1 - cos(x), and we test for x in (0, π/2).
     let domain = Domain::new(0.0, core::f64::consts::PI);
@@ -31,6 +35,7 @@ fn definite_integral_matches_analytic() {
 }
 
 #[test]
+#[cfg(feature = "calculus")]
 fn definite_integral_rejects_out_of_domain_point() {
     let domain = Domain::new(0.0, 1.0);
     let series = ChebySeries::new([1.0_f64, 0.0]);
@@ -42,6 +47,7 @@ fn definite_integral_rejects_out_of_domain_point() {
 }
 
 #[test]
+#[cfg(feature = "calculus")]
 fn typed_integral_velocity_to_position() {
     use qtty::{Kilometer, Second};
     type Velocity = qtty::velocity::Velocity<qtty::unit::Kilometer, qtty::unit::Second>;
@@ -59,6 +65,7 @@ fn typed_integral_velocity_to_position() {
 }
 
 #[test]
+#[cfg(all(feature = "approx", feature = "calculus"))]
 fn cached_definite_integral_matches_one_shot() {
     let domain = Domain::new(0.0, core::f64::consts::PI);
     let series = fit_from_fn_on::<f64, f64, 17>(domain, f64::sin);
@@ -73,6 +80,7 @@ fn cached_definite_integral_matches_one_shot() {
 }
 
 #[test]
+#[cfg(feature = "calculus")]
 fn cached_definite_integral_rejects_out_of_domain() {
     let domain = Domain::new(0.0, 1.0);
     let series = sinum::ChebySeriesOn::new(domain, ChebySeries::new([1.0_f64, 0.0]));

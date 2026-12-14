@@ -1,6 +1,10 @@
 //! Comprehensive tests for dynamic Chebyshev root finding.
 
+#![cfg(feature = "alloc")]
+
+#[cfg(feature = "approx")]
 use proptest::prelude::*;
+#[cfg(feature = "approx")]
 use sinum::approximation::chebyshev::fit::fit_dyn_from_fn;
 use sinum::{ChebyError, ChebySeriesDyn, Domain, RootOptions};
 
@@ -55,6 +59,7 @@ fn root_at_plus_one() {
 }
 
 #[test]
+#[cfg(feature = "approx")]
 fn no_real_roots_on_interval() {
     // p(tau) = tau^2 + 1  (via direct monomial-ish fit is poor; use evaluation form)
     let p = fit_dyn_from_fn(8, |x| x * x + 1.0).unwrap();
@@ -63,6 +68,7 @@ fn no_real_roots_on_interval() {
 }
 
 #[test]
+#[cfg(feature = "approx")]
 fn double_root_tangency() {
     let p = fit_dyn_from_fn(12, |x| (x - 0.3).powi(2)).unwrap();
     let roots = p.roots_with(RootOptions {
@@ -75,6 +81,7 @@ fn double_root_tangency() {
 }
 
 #[test]
+#[cfg(feature = "approx")]
 fn triple_root() {
     let p = fit_dyn_from_fn(16, |x| (x + 0.2).powi(3)).unwrap();
     let roots = p.roots_with(RootOptions {
@@ -86,6 +93,7 @@ fn triple_root() {
 }
 
 #[test]
+#[cfg(feature = "approx")]
 fn multiple_separated_roots() {
     let p = fit_dyn_from_fn(16, |x| x * x * x - x).unwrap();
     let roots = p.roots_with(opts());
@@ -94,6 +102,7 @@ fn multiple_separated_roots() {
 }
 
 #[test]
+#[cfg(feature = "approx")]
 fn very_close_roots() {
     let p = fit_dyn_from_fn(24, |x| (x - 0.40) * (x - 0.41)).unwrap();
     let roots = p.roots_with(RootOptions {
@@ -140,6 +149,7 @@ fn invalid_root_options_are_sanitized() {
 }
 
 #[test]
+#[cfg(feature = "approx")]
 fn deduplication_merges_nearby_roots() {
     let p = fit_dyn_from_fn(10, |x| x - 0.5).unwrap();
     let roots = p.roots_with(RootOptions {
@@ -150,6 +160,7 @@ fn deduplication_merges_nearby_roots() {
 }
 
 #[test]
+#[cfg(feature = "approx")]
 fn shifted_constant_finds_offset_roots() {
     let base = fit_dyn_from_fn(10, |x| x).unwrap();
     let shifted = base.shifted_constant(-0.5);
@@ -159,6 +170,7 @@ fn shifted_constant_finds_offset_roots() {
 }
 
 #[test]
+#[cfg(feature = "approx")]
 fn domain_mapped_roots() {
     let domain = Domain::new(0.0_f64, 10.0);
     let series = fit_dyn_from_fn(10, |tau| tau - 0.0).unwrap();
@@ -200,6 +212,7 @@ fn degenerate_linear_has_no_roots() {
 }
 
 #[test]
+#[cfg(feature = "approx")]
 fn fit_degree_zero_produces_one_coefficient() {
     let p = fit_dyn_from_fn(0, |_| 3.5).unwrap();
     assert_eq!(p.coeffs().len(), 1);
@@ -208,6 +221,7 @@ fn fit_degree_zero_produces_one_coefficient() {
 }
 
 #[test]
+#[cfg(feature = "approx")]
 fn fit_degree_one_produces_two_coefficients() {
     let p = fit_dyn_from_fn(1, |x| 2.0 * x + 1.0).unwrap();
     assert_eq!(p.coeffs().len(), 2);
@@ -246,6 +260,7 @@ fn high_degree_t24_may_miss_roots_but_residuals_hold() {
 }
 
 #[test]
+#[cfg(feature = "approx")]
 fn strict_zero_tol_can_exclude_approximate_roots() {
     let p = fit_dyn_from_fn(12, |x| (x - 0.3).powi(2)).unwrap();
     let loose = p.roots_with(RootOptions {
@@ -261,6 +276,7 @@ fn strict_zero_tol_can_exclude_approximate_roots() {
     assert_residuals(&p, &loose, 1e-6);
 }
 
+#[cfg(feature = "approx")]
 proptest! {
     #[test]
     fn fitted_quadratic_roots_satisfy_residual(a in -0.9f64..0.9, b in -0.9f64..0.9) {
@@ -276,6 +292,7 @@ proptest! {
 }
 
 #[test]
+#[cfg(feature = "approx")]
 fn fixed_and_dynamic_fit_agree_on_samples() {
     use sinum::approximation::chebyshev::fit::{fit_coeffs, fit_coeffs_dyn, fit_from_fn};
     let values: [f64; 8] = core::array::from_fn(|k| {

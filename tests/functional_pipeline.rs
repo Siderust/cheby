@@ -1,10 +1,12 @@
 use approx::assert_abs_diff_eq;
-use sinum::{
-    evaluate, evaluate_both, evaluate_derivative, fit_coeffs, fit_from_fn, nodes, nodes_mapped,
-    ChebySegment, ChebySegmentTable,
-};
+#[cfg(feature = "approx")]
+use sinum::{evaluate, evaluate_both, evaluate_derivative, fit_coeffs, fit_from_fn};
+use sinum::{nodes, nodes_mapped};
+#[cfg(feature = "piecewise")]
+use sinum::{ChebySegment, ChebySegmentTable};
 
 #[test]
+#[cfg(feature = "approx")]
 fn functional_roundtrip_on_unit_interval() {
     const N: usize = 17;
     let xi: [f64; N] = nodes();
@@ -19,6 +21,7 @@ fn functional_roundtrip_on_unit_interval() {
 }
 
 #[test]
+#[cfg(feature = "approx")]
 fn functional_roundtrip_on_physical_interval() {
     const N: usize = 21;
     let start = -2.0;
@@ -38,6 +41,7 @@ fn functional_roundtrip_on_physical_interval() {
 }
 
 #[test]
+#[cfg(feature = "approx")]
 fn functional_value_and_derivative_consistency() {
     let coeffs: [f64; 15] = fit_from_fn(f64::sin, -1.0, 1.0);
 
@@ -65,6 +69,7 @@ fn nodes_mapping_matches_affine_formula() {
 }
 
 #[test]
+#[cfg(feature = "piecewise")]
 fn segment_table_end_to_end() {
     const N: usize = 13;
     let start = 0.0;
@@ -92,6 +97,7 @@ fn segment_table_end_to_end() {
 }
 
 #[test]
+#[cfg(feature = "piecewise")]
 fn segment_table_from_precomputed_segments_and_empty_case() {
     const N: usize = 9;
     let start = 2.0;
@@ -122,6 +128,7 @@ fn segment_table_from_precomputed_segments_and_empty_case() {
 }
 
 #[test]
+#[cfg(feature = "piecewise")]
 fn segment_table_reports_actual_end_for_short_final_segment() {
     const N: usize = 9;
     let table: ChebySegmentTable<f64, f64, N> =
@@ -135,6 +142,7 @@ fn segment_table_reports_actual_end_for_short_final_segment() {
 }
 
 #[test]
+#[cfg(feature = "piecewise")]
 fn segment_table_rejects_non_uniform_precomputed_segments() {
     const N: usize = 3;
     let first = ChebySegment::new([0.0; N], 0.5, 0.5);

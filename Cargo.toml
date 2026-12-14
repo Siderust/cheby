@@ -30,6 +30,7 @@ minimax = ["approx", "alloc"]
 calculus = []
 piecewise = ["alloc", "approx"]
 
+ode = []
 quadrature = []
 spectral = ["calculus", "alloc"]
 
@@ -44,6 +45,7 @@ full = [
     "minimax",
     "calculus",
     "piecewise",
+    "ode",
     "quadrature",
     "spectral",
     "serde",
@@ -93,3 +95,59 @@ required-features = ["quadrature"]
 [[example]]
 name = "event_windows"
 required-features = ["alloc"]
+
+[[example]]
+name = "basic_interpolation"
+required-features = ["approx"]
+
+[[example]]
+name = "fit_sin"
+required-features = ["approx"]
+
+[[example]]
+name = "star_alt_az_approximation"
+required-features = ["approx"]
+
+[[example]]
+name = "angular_rate"
+required-features = ["calculus"]
+
+[[example]]
+name = "integral_position"
+required-features = ["calculus"]
+
+[[example]]
+name = "derivative_velocity"
+required-features = ["approx", "calculus"]
+
+[[example]]
+name = "ephemeris_like_table"
+required-features = ["piecewise"]
+
+[[example]]
+name = "piecewise_trajectory"
+required-features = ["piecewise"]
+
+[[example]]
+name = "segment_table"
+required-features = ["piecewise"]
+
+[[example]]
+name = "typed_quantities"
+required-features = ["piecewise"]
+
+[[example]]
+name = "ode_rk4"
+required-features = ["ode"]
+
+[[example]]
+name = "ode_dopri5"
+required-features = ["ode"]
+
+[[example]]
+name = "ode_dop853_dense"
+required-features = ["ode"]
+
+[[example]]
+name = "ode_typed_distance"
+required-features = ["ode"]

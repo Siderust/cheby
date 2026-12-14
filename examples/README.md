@@ -37,6 +37,29 @@ misses the active interval with a conditional scan that resolves it.
 The example also handles a rejected sampling gap.
 Run with `cargo run --no-default-features --example event_detection_limits`.
 
+## ODE integration (`ode`)
+
+Run any example below with `cargo run --no-default-features --features ode --example <name>`.
+
+### `ode_rk4`
+
+Integrate a non-autonomous polynomial on a fixed grid with a clipped last step.
+
+### `ode_dopri5`
+
+Resolve exponential decay with a rejected initial trial and inspect the work
+counts at the requested endpoint.
+
+### `ode_dop853_dense`
+
+Integrate a harmonic oscillator and check endpoint and midpoint accuracy
+against cosine using the adaptive method's cubic Hermite output.
+
+### `ode_typed_distance`
+
+Integrate time and deposited mass over distance. Typed derivative and
+component tolerances preserve independent units throughout the integration.
+
 ## Derivatives and integrals (`calculus`)
 
 ### `derivative_velocity`
@@ -98,13 +121,15 @@ Toy approximation of an alt/az curve using a piecewise table.
 
 | Feature       | Examples |
 |---------------|----------|
-| `std` (default) | `basic_series`, `basic_interpolation`, `fit_sin`, `typed_quantities`, `angular_rate` |
-| `calculus` (default) | `derivative_velocity`, `integral_position` |
-| `piecewise` (default) | `segment_table`, `piecewise_trajectory`, `ephemeris_like_table`, `star_alt_az_approximation` |
-| Core          | `typed_event_windows`, `event_detection_limits` |
+| Core | `basic_series`, `typed_event_windows`, `event_detection_limits` |
+| `approx` (default) | `basic_interpolation`, `fit_sin`, `star_alt_az_approximation` |
+| `calculus` (default) | `angular_rate`, `integral_position` |
+| `approx`, `calculus` (default) | `derivative_velocity` |
+| `piecewise` (default) | `segment_table`, `piecewise_trajectory`, `ephemeris_like_table`, `typed_quantities` |
 | `alloc`        | `event_windows` |
 | `adaptive`     | `adaptive_fit` |
 | `minimax`      | `minimax_exp` |
+| `ode` | `ode_rk4`, `ode_dopri5`, `ode_dop853_dense`, `ode_typed_distance` |
 | `quadrature`   | `clenshaw_curtis_integral`, `gauss_chebyshev` |
 | `spectral`     | `spectral_differentiation` |
 | `binary`       | `binary_roundtrip` |

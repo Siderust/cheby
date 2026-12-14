@@ -3,7 +3,9 @@
 //! Covers, in order: scalar evaluation, derivative evaluation (raw + typed),
 //! fixed-size fitting, adaptive fitting, minimax (Remez), piecewise lookup
 //! and evaluation, Clenshaw-Curtis quadrature, Gauss-Chebyshev quadrature,
-//! and spectral differentiation matrix construction.
+//! spectral differentiation matrix construction, and ODE integration.
+
+mod ode;
 
 use std::hint::black_box;
 
@@ -240,6 +242,7 @@ criterion_group!(
     definite_integral_one_shot,
     definite_integral_cached,
     gauss_chebyshev,
-    spectral_diff_matrix
+    spectral_diff_matrix,
+    ode::integrate
 );
 criterion_main!(benches);

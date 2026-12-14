@@ -32,12 +32,15 @@ jobs:
       - run: cargo check --no-default-features
       - run: cargo check --no-default-features --features alloc
       - run: cargo check --no-default-features --features std
+      - run: cargo check --no-default-features --features ode
+      - run: cargo check --no-default-features --features ode,alloc
+      - run: cargo check --target thumbv7em-none-eabihf --no-default-features --features ode
       - name: Check no_std features on thumbv7em-none-eabihf
         run: >
           cargo check
           --target thumbv7em-none-eabihf
           --no-default-features
-          --features approx,adaptive,minimax,calculus,piecewise,quadrature,spectral,serde,binary
+          --features approx,adaptive,minimax,calculus,piecewise,ode,quadrature,spectral,serde,binary
 
   fmt:
     name: Format
@@ -70,6 +73,7 @@ jobs:
         with:
           toolchain: 1.97.1
       - run: cargo test --locked
+      - run: cargo test --no-default-features --features ode --test ode
       - run: cargo test --all-targets --all-features
       - run: cargo test --doc --all-features
       - run: cargo test --doc --no-default-features

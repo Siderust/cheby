@@ -11,6 +11,8 @@ extern crate alloc;
 
 pub mod approximation;
 pub mod events;
+#[cfg(feature = "ode")]
+pub mod ode;
 
 #[cfg(feature = "approx")]
 pub mod interpolation;

@@ -1,6 +1,8 @@
 //! Coverage for every public [`ChebyError`] branch.
 
-use sinum::approximation::chebyshev::{ChebyError, ChebySeriesDyn, Domain};
+#[cfg(feature = "alloc")]
+use sinum::approximation::chebyshev::ChebySeriesDyn;
+use sinum::approximation::chebyshev::{ChebyError, Domain};
 
 #[test]
 fn domain_error_branches() {
@@ -23,6 +25,7 @@ fn domain_error_branches() {
 }
 
 #[test]
+#[cfg(feature = "alloc")]
 fn dyn_series_empty_set() {
     assert_eq!(
         ChebySeriesDyn::<f64>::new(vec![]).unwrap_err(),

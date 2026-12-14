@@ -17,7 +17,9 @@ Keep the first-kind Chebyshev basis, series, fitting, series-specific
 calculus, and piecewise representation in one family. Barycentric interpolation
 owns the evaluator and arbitrary-node weight construction. Chebyshev
 constructors supply specialized weights to that evaluator. Quadrature and
-spectral operations are entry points for their respective disciplines.
+spectral operations are entry points for their respective disciplines. The
+[ODE state and coordinate decision](0002-ode-state-and-coordinate.md)
+specifies the initial-value integration boundary.
 
 Use qtty for quantities and dimension arithmetic. Keep normalized Chebyshev
 arithmetic at its current precision. Applications supply functions and

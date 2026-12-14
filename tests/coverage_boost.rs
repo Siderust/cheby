@@ -165,6 +165,7 @@ fn cheby_series_on_accessors() {
 }
 
 #[test]
+#[cfg(feature = "approx")]
 fn cheby_series_on_evaluate_derivative_ok_and_err() {
     let domain = sinum::Domain::new(0.0_f64, 2.0);
     // Fit a linear function: f(x) = x → coefficients will encode that.
@@ -183,6 +184,7 @@ fn cheby_series_on_evaluate_derivative_ok_and_err() {
 // ChebySeriesDyn
 
 #[test]
+#[cfg(feature = "alloc")]
 fn cheby_series_dyn_accessors() {
     let dyn_s = sinum::ChebySeriesDyn::new(vec![1.0_f64, -2.0, 0.5]).unwrap();
     assert_eq!(dyn_s.len(), 3);
@@ -191,12 +193,14 @@ fn cheby_series_dyn_accessors() {
 }
 
 #[test]
+#[cfg(feature = "alloc")]
 fn cheby_series_dyn_into_coeffs() {
     let dyn_s = sinum::ChebySeriesDyn::new(vec![1.0_f64, 2.0]).unwrap();
     assert_eq!(dyn_s.into_coeffs(), vec![1.0, 2.0]);
 }
 
 #[test]
+#[cfg(feature = "alloc")]
 fn cheby_series_dyn_evaluate_both_and_derivative() {
     let dyn_s = sinum::ChebySeriesDyn::new(vec![1.0_f64, 0.5]).unwrap();
     let (v, d) = dyn_s.evaluate_both(0.0);
@@ -205,6 +209,7 @@ fn cheby_series_dyn_evaluate_both_and_derivative() {
 }
 
 #[test]
+#[cfg(feature = "alloc")]
 fn cheby_series_dyn_derivative_edge_cases() {
     // len = 1: derivative of constant is zero
     let s1 = sinum::ChebySeriesDyn::new(vec![5.0_f64]).unwrap();
@@ -223,6 +228,7 @@ fn cheby_series_dyn_derivative_edge_cases() {
 }
 
 #[test]
+#[cfg(feature = "alloc")]
 fn cheby_series_dyn_integral() {
     let s = sinum::ChebySeriesDyn::new(vec![1.0_f64, 0.0]).unwrap();
     let i = s.integral(0.0);
@@ -234,6 +240,7 @@ fn cheby_series_dyn_integral() {
 // ChebySeriesDynOn
 
 #[test]
+#[cfg(feature = "alloc")]
 fn cheby_series_dyn_on_all_methods() {
     use sinum::approximation::chebyshev::{ChebySeriesDyn, ChebySeriesDynOn, Domain};
 
@@ -274,6 +281,7 @@ fn cheby_series_dyn_on_all_methods() {
 // ─── piecewise/segment.rs ───────────────────────────────────────────────────
 
 #[test]
+#[cfg(feature = "piecewise")]
 fn cheby_segment_try_new_empty_returns_error() {
     use sinum::approximation::chebyshev::piecewise::ChebySegment;
     let domain = sinum::Domain::new(0.0_f64, 1.0);
@@ -283,6 +291,7 @@ fn cheby_segment_try_new_empty_returns_error() {
 }
 
 #[test]
+#[cfg(feature = "piecewise")]
 fn cheby_segment_try_new_success() {
     use sinum::approximation::chebyshev::piecewise::ChebySegment;
     let domain = sinum::Domain::new(0.0_f64, 1.0);
@@ -292,6 +301,7 @@ fn cheby_segment_try_new_success() {
 }
 
 #[test]
+#[cfg(feature = "piecewise")]
 fn cheby_segment_accessors() {
     use sinum::approximation::chebyshev::piecewise::ChebySegment;
     let seg = ChebySegment::new([1.0_f64, -0.5, 0.25], 2.0_f64, 1.0_f64);
@@ -304,6 +314,7 @@ fn cheby_segment_accessors() {
 }
 
 #[test]
+#[cfg(feature = "piecewise")]
 fn cheby_segment_normalise_and_contains() {
     use sinum::approximation::chebyshev::piecewise::ChebySegment;
     let seg = ChebySegment::new([1.0_f64, 0.0], 5.0_f64, 2.0_f64);
@@ -317,6 +328,7 @@ fn cheby_segment_normalise_and_contains() {
 }
 
 #[test]
+#[cfg(feature = "piecewise")]
 fn cheby_segment_evaluate_and_eval() {
     use sinum::approximation::chebyshev::piecewise::ChebySegment;
     let seg = ChebySegment::new([1.0_f64, 0.0, 0.0], 0.5_f64, 0.5_f64);
@@ -333,6 +345,7 @@ fn cheby_segment_evaluate_and_eval() {
 }
 
 #[test]
+#[cfg(feature = "piecewise")]
 fn cheby_segment_evaluate_derivative_and_eval_derivative() {
     // Fit linear function on [0, 2] so derivative is 1 everywhere
     let domain = sinum::Domain::new(0.0_f64, 2.0);
@@ -355,6 +368,7 @@ fn cheby_segment_evaluate_derivative_and_eval_derivative() {
 }
 
 #[test]
+#[cfg(feature = "piecewise")]
 fn cheby_segment_evaluate_both_and_eval_both() {
     let domain = sinum::Domain::new(0.0_f64, 2.0);
     let series = sinum::approximation::chebyshev::fit::fit_from_fn_on::<f64, f64, 5>(domain, |x| x);
@@ -430,6 +444,7 @@ fn lib_nodes_mapped_t() {
 }
 
 #[test]
+#[cfg(feature = "approx")]
 fn lib_fit_from_fn() {
     let coeffs: [f64; 9] = sinum::fit_from_fn(f64::sin, 0.0, 1.0);
     // Evaluate at midpoint and compare to sin
@@ -438,6 +453,7 @@ fn lib_fit_from_fn() {
 }
 
 #[test]
+#[cfg(feature = "approx")]
 fn lib_fit_from_fn_t() {
     let coeffs: [f64; 9] = sinum::fit_from_fn_t(f64::cos, 0.0_f64, 1.0_f64);
     let v = sinum::evaluate(&coeffs, 0.0);
@@ -549,6 +565,7 @@ fn clenshaw_curtis_integrate_odd_m() {
 // ─── Barycentric interpolation edge cases ─────────────────────────────────────
 
 #[test]
+#[cfg(feature = "approx")]
 fn barycentric_n_zero_returns_error() {
     use sinum::interpolation::BarycentricInterpolator;
     let result = BarycentricInterpolator::<f64, f64, 0>::new([], []);
@@ -556,6 +573,7 @@ fn barycentric_n_zero_returns_error() {
 }
 
 #[test]
+#[cfg(feature = "approx")]
 fn barycentric_on_roots_n_zero_returns_error() {
     use sinum::interpolation::BarycentricInterpolator;
     let domain = sinum::Domain::new(0.0_f64, 1.0);
@@ -564,6 +582,7 @@ fn barycentric_on_roots_n_zero_returns_error() {
 }
 
 #[test]
+#[cfg(feature = "approx")]
 fn barycentric_on_roots_n_one_evaluates_constant() {
     use sinum::interpolation::BarycentricInterpolator;
     let domain = sinum::Domain::new(0.0_f64, 1.0);
@@ -572,6 +591,7 @@ fn barycentric_on_roots_n_one_evaluates_constant() {
 }
 
 #[test]
+#[cfg(feature = "approx")]
 fn barycentric_on_lobatto_n_zero_returns_error() {
     use sinum::interpolation::BarycentricInterpolator;
     let domain = sinum::Domain::new(0.0_f64, 1.0);
@@ -580,6 +600,7 @@ fn barycentric_on_lobatto_n_zero_returns_error() {
 }
 
 #[test]
+#[cfg(feature = "approx")]
 fn barycentric_on_lobatto_n_one_evaluates_constant() {
     use sinum::interpolation::BarycentricInterpolator;
     let domain = sinum::Domain::new(0.0_f64, 1.0);
@@ -588,6 +609,7 @@ fn barycentric_on_lobatto_n_one_evaluates_constant() {
 }
 
 #[test]
+#[cfg(feature = "approx")]
 fn barycentric_n_one_evaluate_is_constant() {
     use sinum::interpolation::BarycentricInterpolator;
     let interp = BarycentricInterpolator::new([3.0_f64], [99.0_f64]).unwrap();
@@ -595,6 +617,7 @@ fn barycentric_n_one_evaluate_is_constant() {
 }
 
 #[test]
+#[cfg(feature = "approx")]
 fn barycentric_duplicate_nodes_returns_error() {
     use sinum::interpolation::BarycentricInterpolator;
     // Two nodes at the same position → InvalidDomain
@@ -672,6 +695,7 @@ fn minimax_into_fixed_series_on_wrong_size_returns_error() {
 // ─── calculus/integral.rs – N=1, N=2 edge cases ─────────────────────────────
 
 #[test]
+#[cfg(feature = "calculus")]
 fn definite_integral_n1_constant_series() {
     // Series with N=1 coefficient (just a constant)
     let domain = sinum::Domain::new(0.0_f64, 1.0);
@@ -682,6 +706,7 @@ fn definite_integral_n1_constant_series() {
 }
 
 #[test]
+#[cfg(feature = "calculus")]
 fn definite_integral_n2_linear_series() {
     // Series [1, 0] on [0, 1]: f(x) = 1, so ∫_0^x dt = x
     let domain = sinum::Domain::new(0.0_f64, 1.0);
@@ -691,6 +716,7 @@ fn definite_integral_n2_linear_series() {
 }
 
 #[test]
+#[cfg(all(feature = "approx", feature = "calculus"))]
 fn definite_integral_n3_series() {
     // N = 3 exercises the N >= 3 branch in definite_integral_from_start
     let domain = sinum::Domain::new(0.0_f64, 1.0);
@@ -704,6 +730,7 @@ fn definite_integral_n3_series() {
 // ─── piecewise/adaptive.rs ───────────────────────────────────────────────────
 
 #[test]
+#[cfg(feature = "piecewise")]
 fn adaptive_segment_table_all_accessors() {
     use sinum::approximation::chebyshev::piecewise::adaptive::AdaptiveSegmentTable;
 
@@ -730,6 +757,7 @@ fn adaptive_segment_table_all_accessors() {
 }
 
 #[test]
+#[cfg(feature = "piecewise")]
 fn adaptive_segment_table_locate_boundary() {
     use sinum::approximation::chebyshev::piecewise::adaptive::AdaptiveSegmentTable;
 
@@ -753,6 +781,7 @@ fn adaptive_segment_table_locate_boundary() {
 }
 
 #[test]
+#[cfg(feature = "piecewise")]
 fn adaptive_segment_table_evaluate_derivative() {
     use sinum::approximation::chebyshev::piecewise::adaptive::AdaptiveSegmentTable;
 
@@ -772,6 +801,7 @@ fn adaptive_segment_table_evaluate_derivative() {
 }
 
 #[test]
+#[cfg(feature = "piecewise")]
 fn adaptive_segment_table_invalid_degree_error() {
     use sinum::approximation::chebyshev::piecewise::adaptive::AdaptiveSegmentTable;
 
@@ -782,6 +812,7 @@ fn adaptive_segment_table_invalid_degree_error() {
 }
 
 #[test]
+#[cfg(feature = "piecewise")]
 fn adaptive_segment_table_non_finite_tolerance_error() {
     use sinum::approximation::chebyshev::piecewise::adaptive::AdaptiveSegmentTable;
 
