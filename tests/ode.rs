@@ -161,6 +161,7 @@ fn adaptive_tolerance_rejection_recovery_and_slope_reuse() {
 fn harmonic_oscillator_backward_dense_output_and_owned_segment() {
     // y' = (v, -y); exact solution (cos(x), -sin(x)).
     for method in METHODS {
+        let initial_state = [1.0_f64.cos(), -1.0_f64.sin()];
         let tol = [ComponentTolerance::new(1e-11, 1e-10).unwrap(); 2];
         let mut solver = Adaptive::new(
             method,
@@ -168,7 +169,7 @@ fn harmonic_oscillator_backward_dense_output_and_owned_segment() {
             tol,
             Point {
                 x: 1.0,
-                state: [1.0_f64.cos(), -1.0_f64.sin()],
+                state: initial_state,
             },
             0.0,
             options(0.08),
@@ -177,10 +178,7 @@ fn harmonic_oscillator_backward_dense_output_and_owned_segment() {
         let first = solver.advance().unwrap().unwrap().to_owned();
         let endpoint = first.as_step().end().x;
         let halfway = f64::midpoint(1.0, endpoint);
-        assert_eq!(
-            first.evaluate(1.0).unwrap().as_ref(),
-            &[1.0_f64.cos(), -1.0_f64.sin()]
-        );
+        assert_eq!(first.evaluate(1.0).unwrap().as_ref(), &initial_state);
         assert_eq!(
             first.evaluate(endpoint).unwrap().as_ref(),
             &first.as_step().end().state
