@@ -73,7 +73,7 @@ impl<X: ChebyTime> Domain<X> {
     /// endpoints, where `x - start` is computed without loss of significance.
     #[inline]
     pub fn normalize(&self, x: X) -> f64 {
-        (x - self.start) / self.half - 1.0
+        (x - self.start).ratio(self.half) - 1.0
     }
 
     /// Whether `x` lies in the closed interval `[start, end]`.

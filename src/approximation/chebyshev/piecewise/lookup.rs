@@ -11,6 +11,6 @@ pub fn uniform_index<X: ChebyTime>(start: X, segment_len: X, len: usize, x: X) -
     if len == 0 || x < start {
         return None;
     }
-    let idx = ((x - start) / segment_len).floor() as usize;
+    let idx = (x - start).ratio(segment_len).floor() as usize;
     (idx < len).then_some(idx)
 }

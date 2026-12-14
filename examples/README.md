@@ -19,6 +19,21 @@ Fixed-size fit of `sin` over a typed time domain.
 ### `typed_quantities`
 Fit and evaluate while preserving `qtty::Quantity` units.
 
+## Scalar event windows
+
+These examples estimate active intervals from sampled signals. Each uses a
+step smaller than the relevant active intervals and inactive gaps. Coarser
+sampling can miss an interval or bridge an inactive gap.
+
+### `event_windows`
+Collect multiple lobes of a sine wave, using independent search and boundary
+tolerances. Run with `cargo run --example event_windows --features alloc`.
+
+### `typed_event_windows`
+Stream the interval when a displacement falls inside a band. The domain and
+both controls are in seconds, and the signal is in meters. Run with
+`cargo run --example typed_event_windows`.
+
 ## Derivatives and integrals (`calculus`)
 
 ### `derivative_velocity`
@@ -83,6 +98,8 @@ Toy approximation of an alt/az curve using a piecewise table.
 | `std` (default) | `basic_series`, `basic_interpolation`, `fit_sin`, `typed_quantities`, `angular_rate` |
 | `calculus` (default) | `derivative_velocity`, `integral_position` |
 | `piecewise` (default) | `segment_table`, `piecewise_trajectory`, `ephemeris_like_table`, `star_alt_az_approximation` |
+| Core          | `typed_event_windows` |
+| `alloc`        | `event_windows` |
 | `adaptive`     | `adaptive_fit` |
 | `minimax`      | `minimax_exp` |
 | `quadrature`   | `clenshaw_curtis_integral`, `gauss_chebyshev` |
