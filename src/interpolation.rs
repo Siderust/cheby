@@ -46,7 +46,7 @@ where
             let mut product = 1.0;
             for k in 0..N {
                 if j != k {
-                    let d = (nodes[j] - nodes[k]) / scale;
+                    let d = (nodes[j] - nodes[k]).ratio(scale);
                     if d == 0.0 {
                         return Err(ChebyError::InvalidDomain);
                     }
@@ -81,7 +81,7 @@ where
         let mut numerator = T::zero();
         let mut denominator = 0.0;
         for k in 0..N {
-            let d = (x - self.nodes[k]) / self.scale;
+            let d = (x - self.nodes[k]).ratio(self.scale);
             if d.abs() <= 8.0 * f64::EPSILON {
                 return Ok(self.values[k]);
             }

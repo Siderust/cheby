@@ -169,6 +169,19 @@ fn domain_mapped_roots() {
 }
 
 #[test]
+fn domain_mapped_roots_preserve_qtty_coordinates() {
+    use qtty::Second;
+
+    let start = Second::new(1_000_000.0);
+    let end = start + Second::new(8.0);
+    let on = sinum::ChebySeriesDynOn::new(Domain::new(start, end), poly(&[-0.25, 1.0]));
+    let roots: Vec<Second> = on.roots_with(opts());
+
+    assert_eq!(roots, [start + Second::new(5.0)]);
+    assert!(on.evaluate(roots[0]).unwrap().abs() <= opts().zero_tol);
+}
+
+#[test]
 fn constant_zero_series_has_no_roots() {
     assert!(poly(&[0.0]).roots_with(opts()).is_empty());
     assert!(poly(&[1e-15]).roots_with(opts()).is_empty());

@@ -51,7 +51,7 @@ full = [
 ]
 
 [dependencies]
-qtty = { version = "0.8", default-features = false, features = ["cross-unit-ops"] }
+qtty = { version = "0.9.0", default-features = false, features = ["cross-unit-ops"] }
 serde = { version = "1.0", optional = true, default-features = false, features = ["alloc", "derive"] }
 
 [dev-dependencies]

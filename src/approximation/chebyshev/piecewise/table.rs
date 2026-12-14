@@ -93,7 +93,7 @@ where
         if segment_len <= X::zero() {
             return Err(ChebyError::NonPositiveSegmentLength);
         }
-        let span = (end - start) / segment_len;
+        let span = (end - start).ratio(segment_len);
         if span <= 0.0 {
             return Err(ChebyError::InvalidDomain);
         }

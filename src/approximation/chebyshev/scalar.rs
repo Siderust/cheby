@@ -1,6 +1,7 @@
 //! Scalar and unit-scaling traits.
 
 use core::ops::{Add, Div, Mul, Sub};
+use qtty::{dimensionless::Ratio, Quantity};
 
 /// A coefficient or value type usable in Chebyshev recurrences.
 pub trait ChebyScalar:
@@ -25,13 +26,13 @@ impl ChebyScalar for f64 {
     }
 }
 
-impl<U> ChebyScalar for qtty::Quantity<U>
+impl<U> ChebyScalar for Quantity<U>
 where
     U: qtty::Unit,
 {
     #[inline]
     fn zero() -> Self {
-        Self::new(0.0)
+        Quantity::zero()
     }
 
     #[inline]
@@ -46,17 +47,14 @@ where
 /// dimensionless `f64`, while multiplication by `f64` maps normalized nodes
 /// back to the coordinate type.
 pub trait ChebyTime:
-    Copy
-    + Add<Output = Self>
-    + Sub<Output = Self>
-    + Mul<f64, Output = Self>
-    + Div<Self, Output = f64>
-    + PartialOrd
+    Copy + Add<Output = Self> + Sub<Output = Self> + Mul<f64, Output = Self> + PartialOrd
 {
     /// Zero value in this coordinate type.
     fn zero() -> Self;
     /// Whether the stored scalar is finite.
     fn is_finite(self) -> bool;
+    /// Form a dimensionless ratio for the normalized Chebyshev coordinate.
+    fn ratio(self, denominator: Self) -> f64;
 }
 
 impl ChebyTime for f64 {
@@ -69,21 +67,31 @@ impl ChebyTime for f64 {
     fn is_finite(self) -> bool {
         f64::is_finite(self)
     }
+
+    #[inline]
+    fn ratio(self, denominator: Self) -> f64 {
+        self / denominator
+    }
 }
 
-impl<U> ChebyTime for qtty::Quantity<U>
+impl<U> ChebyTime for Quantity<U>
 where
     U: qtty::Unit,
-    qtty::Quantity<U>: Div<qtty::Quantity<U>, Output = f64>,
+    Quantity<U>: Div<Output = Quantity<Ratio>>,
 {
     #[inline]
     fn zero() -> Self {
-        Self::new(0.0)
+        Quantity::zero()
     }
 
     #[inline]
     fn is_finite(self) -> bool {
-        self.value().is_finite()
+        Quantity::is_finite(self)
+    }
+
+    #[inline]
+    fn ratio(self, denominator: Self) -> f64 {
+        (self / denominator).value()
     }
 }
 
