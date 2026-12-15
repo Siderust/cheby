@@ -159,3 +159,19 @@ required-features = ["ode", "alloc"]
 [[example]]
 name = "26_ode_scheduled_switch"
 required-features = ["ode", "alloc"]
+
+[[example]]
+name = "27_gauss_legendre"
+required-features = ["quadrature"]
+
+[[example]]
+name = "28_adaptive_quadrature"
+required-features = ["quadrature"]
+
+[[example]]
+name = "29_split_quadrature"
+required-features = ["quadrature"]
+
+[[example]]
+name = "30_typed_quadrature"
+required-features = ["quadrature"]

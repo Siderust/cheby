@@ -11,7 +11,7 @@ Sinum is Siderust's numerical analysis foundation. It owns reusable algorithms
 for approximation, interpolation, differentiation, quadrature, ordinary
 differential equations, root finding, optimization, and numerical error
 control. Implemented methods include first-kind Chebyshev series, barycentric
-interpolation, Chebyshev quadrature, spectral collocation, scalar event search,
+interpolation, finite-interval quadrature, spectral collocation, scalar event search,
 and explicit Runge–Kutta integration.
 
 [qtty](https://github.com/Siderust/qtty) supplies physical quantity and unit
@@ -32,7 +32,7 @@ and application workflows stay in the corresponding domain libraries.
 | `events` | Fixed-step search and bisection for sign-defined active windows |
 | `interpolation` | Barycentric interpolation of sampled values, with closed-form weights for Chebyshev nodes |
 | `ode` | Typed RK4, DOPRI5, DOP853, cubic Hermite dense output, and event-driven integration with allocation |
-| `quadrature` | Clenshaw–Curtis and weighted Gauss–Chebyshev integration |
+| `quadrature` | Fixed and adaptive finite-interval integration, plus weighted Gauss–Chebyshev |
 | `spectral` | Chebyshev collocation and differentiation matrices |
 | `io` | Feature-gated coefficient serialization and metadata |
 
@@ -246,8 +246,23 @@ See the [hybrid integration contract](docs/ode.md#hybrid-integration) and
 
 ## Quadrature
 
-`quadrature` contains Chebyshev-related rules only: Clenshaw-Curtis style
-integration and Gauss-Chebyshev weighted integration.
+The `quadrature` feature supports four allocation-free methods.
+
+- **Gauss–Legendre** caches interior nodes and weights for unweighted integrals
+  over finite bounds. An order-`N` rule integrates polynomials through degree
+  `2N − 1` in exact arithmetic.
+- **Adaptive Gauss–Kronrod** uses caller-sized workspace storage, with one
+  error estimate and shared work limits across the whole interval. Use
+  interior breakpoints for known jumps or local features. Convergence means
+  the estimated error meets the tolerance. The estimate can miss unresolved
+  peaks and oscillations.
+- **Clenshaw–Curtis** uses Chebyshev–Lobatto nodes, including the endpoints.
+- **Gauss–Chebyshev** integrates with weight `1/√(1−x²)` on `[-1, 1]`.
+
+Gauss–Legendre and adaptive integration accept typed finite bounds. For
+example, velocity integrated over time returns distance. Adaptive absolute
+tolerance and estimated error also use distance units in that case.
+See the [quadrature examples](examples/README.md#quadrature-quadrature).
 
 ## Spectral methods
 
@@ -274,7 +289,7 @@ Use `default-features = false` for the allocation-free, `no_std` base.
 - `adaptive`: adaptive fitting.
 - `minimax`: Remez-style approximation.
 - `ode`: allocation-free explicit Runge–Kutta integration and step interpolation. Hybrid integration additionally requires `alloc`.
-- `quadrature`: Chebyshev quadrature.
+- `quadrature`: fixed and adaptive quadrature without `std` or `alloc`.
 - `spectral`: collocation and differentiation matrices.
 - `serde`: serde support for supported table/metadata types.
 - `binary`: compact binary helpers for coefficient tables.
