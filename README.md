@@ -303,10 +303,14 @@ Use `default-features = false` for the allocation-free, `no_std` base.
 - `ode`: allocation-free explicit Runge–Kutta integration and step interpolation. Hybrid integration additionally requires `alloc`.
 - `quadrature`: fixed and adaptive quadrature without `std` or `alloc`.
 - `nonlinear`: fixed-point iteration without `std` or `alloc`.
+- `spectral-core`: caller-buffer spectral collocation and differentiation.
 - `spectral`: collocation and differentiation matrices.
 - `serde`: serde support for supported table/metadata types.
 - `binary`: compact binary helpers for coefficient tables.
 - `full`: all crate features.
+
+See the [versioned portability matrix](docs/portability.md) for workspace sizing,
+consumer configurations, and bare-metal qualification.
 
 No domain-specific feature flags are provided.
 

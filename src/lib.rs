@@ -24,7 +24,7 @@ pub mod interpolation;
 pub mod io;
 #[cfg(feature = "quadrature")]
 pub mod quadrature;
-#[cfg(feature = "spectral")]
+#[cfg(feature = "spectral-core")]
 pub mod spectral;
 
 use approximation::chebyshev;
@@ -38,7 +38,7 @@ pub use chebyshev::{
 pub use chebyshev::{ChebySeriesDyn, ChebySeriesDynOn, RootOptions};
 
 #[cfg(feature = "approx")]
-pub use chebyshev::fit::fit_coeffs;
+pub use chebyshev::fit::{fit_coeffs, fit_coeffs_into, FitError};
 
 #[cfg(all(feature = "approx", feature = "alloc"))]
 pub use chebyshev::fit::{fit_coeffs_dyn, fit_dyn_from_fn};

@@ -27,7 +27,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@v1
         with:
           toolchain: 1.97.1
-          targets: thumbv7em-none-eabihf
+          targets: thumbv7em-none-eabihf,riscv32imac-unknown-none-elf
       - run: cargo check --all-targets --all-features
       - run: cargo check --no-default-features
       - run: cargo check --no-default-features --features alloc
@@ -42,6 +42,8 @@ jobs:
           --target thumbv7em-none-eabihf
           --no-default-features
           --features approx,adaptive,minimax,calculus,piecewise,ode,nonlinear,quadrature,spectral,serde,binary
+      - name: Link isolated core-only consumers and check portable alloc profiles
+        run: qualification/firmware/check.sh link
 
   fmt:
     name: Format
@@ -53,6 +55,7 @@ jobs:
           toolchain: 1.97.1
           components: rustfmt
       - run: cargo fmt --check
+      - run: cargo fmt --check --manifest-path qualification/firmware/Cargo.toml
 
   clippy:
     name: Clippy
@@ -74,6 +77,11 @@ jobs:
         with:
           toolchain: 1.97.1
       - run: cargo test --locked
+      - run: cargo test --locked --no-default-features --features approx --test portable_fit
+      - run: cargo test --locked --no-default-features --features approx,alloc --test portable_fit
+      - run: cargo test --locked --no-default-features --features spectral-core --test portable_spectral
+      - name: Compare analytical workload across isolated consumer profiles
+        run: qualification/firmware/check.sh profiles
       - run: cargo test --no-default-features --features ode --test ode
       - run: cargo test --no-default-features --features ode,alloc --test hybrid_ode
       - run: cargo test --no-default-features --features nonlinear --test nonlinear

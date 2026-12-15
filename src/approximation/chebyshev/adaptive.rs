@@ -1,8 +1,6 @@
 //! Adaptive Chebyshev fitting.
 
-#[cfg(not(feature = "std"))]
-use qtty::Transcendental;
-
+use super::{fit::accumulate_coeffs, nodes::root_node};
 use alloc::vec;
 use alloc::vec::Vec;
 
@@ -137,39 +135,11 @@ where
     X: ChebyTime,
     F: Fn(X) -> T,
 {
-    let nf = n as f64;
-    // Sample at roots of T_n; cache the normalized node `x_k = cos(theta_k)`
-    // so we can build T_j(x_k) by Chebyshev recurrence in `j` instead of
-    // calling `cos` n*n times.
-    let mut xs = vec![0.0_f64; n];
-    let mut values: Vec<T> = Vec::with_capacity(n);
-    for (k, x_slot) in xs.iter_mut().enumerate() {
-        let x = (core::f64::consts::PI * (2.0 * k as f64 + 1.0) / (2.0 * nf)).cos();
-        *x_slot = x;
-        values.push(f(domain.denormalize(x)));
-    }
-
     let mut coeffs = vec![T::zero(); n];
-    for (k, &v) in values.iter().enumerate() {
-        let x = xs[k];
-        coeffs[0] = coeffs[0] + v;
-        if n > 1 {
-            coeffs[1] = coeffs[1] + v * x;
-            let two_x = 2.0 * x;
-            let mut tkm1 = 1.0_f64;
-            let mut tk = x;
-            for coeff in coeffs.iter_mut().take(n).skip(2) {
-                let tkp1 = two_x * tk - tkm1;
-                *coeff = *coeff + v * tkp1;
-                tkm1 = tk;
-                tk = tkp1;
-            }
-        }
-    }
-    coeffs[0] = coeffs[0] / nf;
-    let scale = 2.0 / nf;
-    for c in coeffs.iter_mut().skip(1) {
-        *c = *c * scale;
-    }
+    let samples = (0..n).map(|k| {
+        let x = root_node(k, n);
+        (f(domain.denormalize(x)), x)
+    });
+    accumulate_coeffs(samples, &mut coeffs);
     coeffs
 }

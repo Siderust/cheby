@@ -54,13 +54,12 @@ pub fn decode_f64_series(bytes: &[u8]) -> Result<ChebySeriesDyn<f64>, ChebyError
             expected: FORMAT_VERSION,
         });
     }
-    let len = u64::from_le_bytes(bytes[4..HEADER_LEN].try_into().unwrap()) as usize;
-    if payload_len != HEADER_LEN + 8 * len {
+    let len = u64::from_le_bytes(bytes[4..HEADER_LEN].try_into().unwrap());
+    let (chunks, remainder) = bytes[HEADER_LEN..payload_len].as_chunks::<8>();
+    if !remainder.is_empty() || u64::try_from(chunks.len()) != Ok(len) {
         return Err(ChebyError::BinaryLengthMismatch);
     }
-    let mut coeffs = Vec::with_capacity(len);
-    let (chunks, remainder) = bytes[HEADER_LEN..payload_len].as_chunks::<8>();
-    debug_assert!(remainder.is_empty());
+    let mut coeffs = Vec::with_capacity(chunks.len());
     for chunk in chunks {
         coeffs.push(f64::from_le_bytes(*chunk));
     }
@@ -71,4 +70,25 @@ fn checksum(bytes: &[u8]) -> u64 {
     bytes.iter().fold(0xcbf29ce484222325, |hash, b| {
         (hash ^ u64::from(*b)).wrapping_mul(0x100000001b3)
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn wire_count_must_match_payload_before_converting_to_host_size() {
+        let series = ChebySeriesDyn::new(alloc::vec![1.0]).unwrap();
+        let mut bytes = encode_f64_series(&series);
+        let payload = bytes.len() - CHECKSUM_LEN;
+        for count in [0_u64, 2, (1 << 32) + 1, u64::MAX] {
+            bytes[4..HEADER_LEN].copy_from_slice(&count.to_le_bytes());
+            let check = checksum(&bytes[..payload]);
+            bytes[payload..].copy_from_slice(&check.to_le_bytes());
+            assert!(matches!(
+                decode_f64_series(&bytes),
+                Err(ChebyError::BinaryLengthMismatch)
+            ));
+        }
+    }
 }

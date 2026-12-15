@@ -1,0 +1,3 @@
+MEMORY { IMAGE (rx) : ORIGIN = 0x80000000, LENGTH = 32K }
+_stack_top = 0x80010000;
+INCLUDE layout.x
