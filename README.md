@@ -18,7 +18,7 @@ search, fixed-point iteration, and explicit Runge–Kutta integration.
 types. Callers supply functions, values, domains, and numerical controls.
 Frame and center invariants belong to [affn](https://github.com/Siderust/affn),
 mechanical states and forces to [principia](https://github.com/Siderust/principia),
-and orbital models to [keplerian](https://github.com/Siderust/keplerian).
+and orbital models to [apside](https://github.com/Siderust/apside).
 Astrometry, ephemeris providers, observation planning, physical constants,
 and application workflows stay in the corresponding domain libraries.
 
