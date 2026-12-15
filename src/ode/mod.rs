@@ -8,6 +8,10 @@
 //! DOP853 8(5,3), with per-step error control, diagnostics, and cubic Hermite
 //! dense output. Local tolerances do not bound accumulated global error.
 //!
+//! DOP853 applies the same error norm to both embedded increments. Its
+//! published estimator uses RMS. A custom norm changes acceptance. Automatic
+//! step initialization also uses that norm, scaled against the initial state.
+//!
 //! The derivative closure can borrow a caller's context. It may be called at
 //! rejected trial points and at stages that are out of sequence within the
 //! trial. The mathematical RHS must depend only on its inputs and fixed
@@ -29,14 +33,13 @@ mod dense;
 mod error;
 #[cfg(feature = "alloc")]
 pub mod hybrid;
-mod norm;
 mod tableau;
 
+pub use crate::numerics::{rms, ComponentTolerance, ErrorNorm, InvalidTolerance, Linear, StepSize};
 pub use adaptive::{Adaptive, AdaptiveMethod, AdaptiveOptions, InitialStep};
-pub use algebra::{Coordinate, Linear, OdeState, StepSize};
+pub use algebra::{Coordinate, OdeState};
 pub use dense::{DenseError, DenseValue, HermiteSegment, HermiteStep};
-pub use error::{Diagnostics, Error, Failure, InvalidTolerance};
-pub use norm::{rms, ComponentTolerance, ErrorNorm};
+pub use error::{Diagnostics, Error, Failure};
 
 /// An independent-variable coordinate and its associated state.
 #[derive(Clone, Copy, Debug, PartialEq)]

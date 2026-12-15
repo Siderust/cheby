@@ -35,12 +35,13 @@ jobs:
       - run: cargo check --no-default-features --features ode
       - run: cargo check --no-default-features --features ode,alloc
       - run: cargo check --target thumbv7em-none-eabihf --no-default-features --features ode
+      - run: cargo check --target thumbv7em-none-eabihf --no-default-features --features nonlinear
       - name: Check no_std features on thumbv7em-none-eabihf
         run: >
           cargo check
           --target thumbv7em-none-eabihf
           --no-default-features
-          --features approx,adaptive,minimax,calculus,piecewise,ode,quadrature,spectral,serde,binary
+          --features approx,adaptive,minimax,calculus,piecewise,ode,nonlinear,quadrature,spectral,serde,binary
 
   fmt:
     name: Format
@@ -75,6 +76,7 @@ jobs:
       - run: cargo test --locked
       - run: cargo test --no-default-features --features ode --test ode
       - run: cargo test --no-default-features --features ode,alloc --test hybrid_ode
+      - run: cargo test --no-default-features --features nonlinear --test nonlinear
       - run: cargo test --all-targets --all-features
       - run: cargo test --doc --all-features
       - run: cargo test --doc --no-default-features

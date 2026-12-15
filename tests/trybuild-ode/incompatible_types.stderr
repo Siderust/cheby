@@ -62,7 +62,7 @@ note: expected `Quantity<Second, {float}>`, found `Quantity<Meter, {float}>`
    = note: expected struct `Quantity<Second, {float}>`
               found struct `Quantity<Meter, {float}>`
 note: method defined here
-  --> src/ode/norm.rs
+  --> src/numerics/norm.rs
    |
    |     pub fn normalized(&self, old: V, new: V, error: V) -> f64 {
    |            ^^^^^^^^^^

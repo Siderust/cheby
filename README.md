@@ -11,8 +11,8 @@ Sinum is Siderust's numerical analysis foundation. It owns reusable algorithms
 for approximation, interpolation, differentiation, quadrature, ordinary
 differential equations, root finding, optimization, and numerical error
 control. Implemented methods include first-kind Chebyshev series, barycentric
-interpolation, finite-interval quadrature, spectral collocation, scalar event search,
-and explicit Runge–Kutta integration.
+interpolation, finite-interval quadrature, spectral collocation, scalar event
+search, fixed-point iteration, and explicit Runge–Kutta integration.
 
 [qtty](https://github.com/Siderust/qtty) supplies physical quantity and unit
 types. Callers supply functions, values, domains, and numerical controls.
@@ -32,6 +32,7 @@ and application workflows stay in the corresponding domain libraries.
 | `events` | Fixed-step search and bisection for sign-defined active windows |
 | `interpolation` | Barycentric interpolation of sampled values, with closed-form weights for Chebyshev nodes |
 | `ode` | Typed RK4, DOPRI5, DOP853, cubic Hermite dense output, and event-driven integration with allocation |
+| `nonlinear` | Typed fixed-point iteration with scaled residual and optional step checks |
 | `quadrature` | Fixed and adaptive finite-interval integration, plus weighted Gauss–Chebyshev |
 | `spectral` | Chebyshev collocation and differentiation matrices |
 | `io` | Feature-gated coefficient serialization and metadata |
@@ -269,6 +270,17 @@ See the [quadrature examples](examples/README.md#quadrature-quadrature).
 `spectral` contains collocation points, differentiation matrices, and matrix
 storage. It does not include full PDE or physics solvers.
 
+## Fixed-point iteration
+
+Enable `nonlinear` to solve `x = G(x)` for scalar, array, or custom typed
+states. Configure a component-scaled residual at the returned state and,
+optionally, a separately scaled check on the last step. Both checks can use
+absolute and relative tolerances. The API reports exhausted update budgets
+and evaluation failures with the last visited state and available diagnostics.
+
+See the [convergence contract](src/nonlinear.rs)
+and the [fixed-point examples](examples/README.md#fixed-point-iteration-nonlinear).
+
 ## Examples
 
 Application-shaped examples live under `examples/`, including typed derivative,
@@ -290,6 +302,7 @@ Use `default-features = false` for the allocation-free, `no_std` base.
 - `minimax`: Remez-style approximation.
 - `ode`: allocation-free explicit Runge–Kutta integration and step interpolation. Hybrid integration additionally requires `alloc`.
 - `quadrature`: fixed and adaptive quadrature without `std` or `alloc`.
+- `nonlinear`: fixed-point iteration without `std` or `alloc`.
 - `spectral`: collocation and differentiation matrices.
 - `serde`: serde support for supported table/metadata types.
 - `binary`: compact binary helpers for coefficient tables.

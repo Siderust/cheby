@@ -11,6 +11,10 @@ extern crate alloc;
 
 pub mod approximation;
 pub mod events;
+#[cfg(feature = "nonlinear")]
+pub mod nonlinear;
+#[cfg(any(feature = "ode", feature = "nonlinear"))]
+pub mod numerics;
 #[cfg(feature = "ode")]
 pub mod ode;
 

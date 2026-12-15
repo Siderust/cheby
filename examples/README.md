@@ -155,6 +155,27 @@ and the bracket tolerance controls the terminal coordinate on that solution.
 Run either example with
 `cargo run --no-default-features --features ode,alloc --example <name>`.
 
+## Fixed-point iteration (`nonlinear`)
+
+### `31_fixed_point_scalar`
+
+Recover the analytic solution of a scalar contraction with an absolute residual tolerance.
+
+### `32_fixed_point_system`
+
+Solve a coupled nonlinear system with separate component tolerances for the residual and step.
+
+### `33_fixed_point_quantities`
+
+Solve for a state containing a length and a duration. Normalize each component with a typed tolerance before taking the maximum.
+
+### `34_fixed_point_nonconvergence`
+
+Handle budget exhaustion for a cycling map and inspect its last state and diagnostics.
+
+Run any fixed-point example with
+`cargo run --no-default-features --features nonlinear --example <name>`.
+
 ## Feature-to-example map
 
 | Feature       | Examples |
@@ -168,6 +189,7 @@ Run either example with
 | `adaptive`     | `14_adaptive_fit` |
 | `minimax`      | `15_minimax_exp` |
 | `ode` | `08_ode_rk4`, `09_ode_dopri5`, `10_ode_dop853_dense`, `11_ode_typed_distance` |
+| `nonlinear`    | `31_fixed_point_scalar`, `32_fixed_point_system`, `33_fixed_point_quantities`, `34_fixed_point_nonconvergence` |
 | `quadrature`   | `19_clenshaw_curtis_integral`, `20_gauss_chebyshev`, `27_gauss_legendre`, `28_adaptive_quadrature`, `29_split_quadrature`, `30_typed_quadrature` |
 | `spectral`     | `21_spectral_differentiation` |
 | `binary`       | `22_binary_roundtrip` |
