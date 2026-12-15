@@ -96,6 +96,24 @@ Clenshaw-Curtis quadrature of `sin` on `[0, π]`.
 ### `20_gauss_chebyshev`
 Gauss-Chebyshev recovers `π` and `π·J₀(1)`.
 
+### `27_gauss_legendre`
+Use a cached three-point rule to integrate a fourth-degree polynomial and
+compare with its antiderivative.
+
+### `28_adaptive_quadrature`
+Integrate a smooth Gaussian profile with explicit tolerances and report
+convergence, work and estimated absolute error.
+
+### `29_split_quadrature`
+Supply the location of a jump so both smooth pieces share one global tolerance.
+
+### `30_typed_quadrature`
+Integrate a velocity profile over seconds. The integral, absolute tolerance,
+and estimated absolute error all have distance units.
+
+Run any quadrature example with
+`cargo run --no-default-features --features quadrature --example <name>`.
+
 ## Spectral differentiation (`spectral`)
 
 ### `21_spectral_differentiation`
@@ -150,7 +168,7 @@ Run either example with
 | `adaptive`     | `14_adaptive_fit` |
 | `minimax`      | `15_minimax_exp` |
 | `ode` | `08_ode_rk4`, `09_ode_dopri5`, `10_ode_dop853_dense`, `11_ode_typed_distance` |
-| `quadrature`   | `19_clenshaw_curtis_integral`, `20_gauss_chebyshev` |
+| `quadrature`   | `19_clenshaw_curtis_integral`, `20_gauss_chebyshev`, `27_gauss_legendre`, `28_adaptive_quadrature`, `29_split_quadrature`, `30_typed_quadrature` |
 | `spectral`     | `21_spectral_differentiation` |
 | `binary`       | `22_binary_roundtrip` |
 | `ode,alloc` | `25_ode_bouncing_ball`, `26_ode_scheduled_switch` |
