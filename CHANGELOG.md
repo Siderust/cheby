@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.1] - 2026-12-15
+### Fix
+- **license**: align lib.rs SPDX with AGPL-3.0-only (#26)
+- **license**: align lib.rs SPDX with AGPL-3.0-only
+
 ## [0.5.0] - 2026-12-15
 ### BREAKING CHANGE
 - implement ChebyTime::ratio for custom coordinates and use it to obtain a normalized f64 quotient. Qtty coordinates now use the 0.9 quantity types.
