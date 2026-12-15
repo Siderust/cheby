@@ -18,7 +18,9 @@ Common root imports such as `Domain`, `ChebySeries`, `ChebySeriesOn`,
 `ChebyError`, and `evaluate` remain available after changing the crate name.
 For typed domains, check the coordinate and quantity units when calling
 calculus APIs. The root `evaluate_derivative` helper returns the derivative
-with respect to the normalized coordinate.
+with respect to the normalized coordinate. Custom `ChebyTime` implementations
+must implement `ratio(self, denominator: Self) -> f64` to return the
+dimensionless quotient in consistent units. The benchmark target is now `sinum`.
 
 The default feature names are unchanged. `piecewise` now enables `approx`
 and `alloc`. Use `spectral-core` for caller-owned differentiation buffers,

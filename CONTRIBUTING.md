@@ -29,8 +29,12 @@ release_base=$(git rev-parse HEAD)
 cz bump --yes --dry-run --check-consistency
 cz bump --yes --check-consistency
 tag=$(cz version --project --tag)
+# Replay with the same tag set as release PR CI.
+release_commit=$(git rev-parse "refs/tags/$tag^{commit}")
+git tag -d "$tag"
 bash .github/devops/scripts/check-release.sh "$release_base" HEAD CHANGELOG.md \
   qualification/firmware/Cargo.toml
+git tag "$tag" "$release_commit"
 bash .github/devops/scripts/publish-cargo.sh "$tag" "$(git symbolic-ref HEAD)" \
   --dry-run --package sinum
 ```
