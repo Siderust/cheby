@@ -24,8 +24,6 @@ and application workflows stay in the corresponding domain libraries.
 
 [Documentation](https://docs.rs/sinum) · [Examples](https://github.com/Siderust/sinum/blob/main/examples/README.md) · [Contributing](https://github.com/Siderust/sinum/blob/main/CONTRIBUTING.md) · [Architecture decision](https://github.com/Siderust/sinum/blob/main/docs/adr/0001-numerical-analysis-boundary.md)
 
-Upgrading from the published `cheby` 0.4 series? See the [migration guide](https://github.com/Siderust/sinum/blob/main/docs/migration-from-cheby-0.4.md).
-
 ## Module organization
 
 | Module | Implemented methods |
