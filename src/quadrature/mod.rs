@@ -25,7 +25,8 @@ pub enum QuadratureError {
     InvalidOrder,
     /// The Legendre root iteration failed to construct a valid rule.
     RuleConstruction,
-    /// An endpoint is non-finite or the bounds are unordered.
+    /// An endpoint is non-finite or the endpoints are incomparable.
+    /// Finite reversed bounds are valid and negate the integral.
     InvalidInterval,
     /// A breakpoint is non-finite, outside the interval, or out of sequence.
     InvalidBreakpoint,
@@ -33,7 +34,8 @@ pub enum QuadratureError {
     InvalidTolerance,
     /// The callback returned a non-finite value.
     NonFiniteIntegrand,
-    /// Quadrature arithmetic produced a non-finite value.
+    /// Quadrature arithmetic produced a non-finite value or could not
+    /// retain a nonzero magnitude at the available precision.
     NonFiniteEstimate,
     /// The remaining evaluation budget cannot complete the next operation.
     EvaluationLimit,
@@ -54,7 +56,7 @@ impl core::fmt::Display for QuadratureError {
             Self::InvalidBreakpoint => "invalid or unordered quadrature breakpoint",
             Self::InvalidTolerance => "invalid quadrature tolerance",
             Self::NonFiniteIntegrand => "non-finite integrand sample",
-            Self::NonFiniteEstimate => "non-finite quadrature estimate",
+            Self::NonFiniteEstimate => "unrepresentable quadrature estimate",
             Self::EvaluationLimit => "quadrature evaluation limit reached",
             Self::SubdivisionLimit => "quadrature subdivision limit reached",
             Self::WorkspaceLimit => "quadrature workspace capacity reached",
@@ -103,18 +105,63 @@ impl<X: ChebyTime> Interval<X> {
         (self.lo < mid && mid < self.hi).then_some(mid)
     }
 
-    fn scale<T>(self, mean: T) -> T::Integral
+    fn scale<T>(self, mean: T, restore: f64) -> T::Integral
     where
         T: IntegrateWith<X>,
         T::Integral: ChebyScalar,
     {
-        let result = mean.scale_integral(self.width);
-        if self.doubled {
-            result * 2.0
+        // Move the inverse sample scaling onto the width when that
+        // operation is exact. This avoids overflow of a boosted mean and
+        // avoids underflow of a reduced mean before restoring its scale.
+        let restore = if self.doubled { restore * 2.0 } else { restore };
+        let width = self.width * restore;
+        if width.is_finite() && width * (1.0 / restore) == self.width {
+            mean.scale_integral(width)
         } else {
-            result
+            mean.scale_integral(self.width) * restore
         }
     }
+}
+
+// Keep enough headroom above the normal range for small weights and
+// the roundoff floor. Use a power of two so scaling preserves significands.
+const SMALL: f64 = f64::MIN_POSITIVE * (1_u128 << 64) as f64;
+
+fn normalize_samples<T: ChebyScalar>(samples: &mut [T]) -> Result<f64, QuadratureError> {
+    let mut smallest = f64::INFINITY;
+    let mut largest = 0.0_f64;
+    for sample in samples.iter() {
+        let magnitude = sample.magnitude();
+        if magnitude > 0.0 {
+            smallest = smallest.min(magnitude);
+            largest = largest.max(magnitude);
+        }
+    }
+
+    let factor = if smallest < SMALL {
+        // Lift subnormals into the normal range before reading the
+        // exponent. Use only the shift needed to reach SMALL.
+        let lifted = smallest * (1_u128 << 64) as f64;
+        let shift = (SMALL.to_bits() >> 52) + 64 - (lifted.to_bits() >> 52);
+        let factor = f64::from_bits((1023 + shift) << 52);
+        if largest > (f64::MAX * 0.25) / factor {
+            return Err(QuadratureError::NonFiniteEstimate);
+        }
+        factor
+    } else if largest > f64::MAX * 0.25 {
+        0.25
+    } else {
+        1.0
+    };
+    if smallest * factor < SMALL {
+        return Err(QuadratureError::NonFiniteEstimate);
+    }
+    if factor != 1.0 {
+        for sample in samples {
+            *sample = *sample * factor;
+        }
+    }
+    Ok(1.0 / factor)
 }
 
 fn orientation<X: ChebyTime>(start: X, end: X) -> Result<f64, QuadratureError> {

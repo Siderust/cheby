@@ -443,3 +443,100 @@ fn kronrod_panel_polynomial_exactness() {
         close(result.value, expected, 3e-15);
     }
 }
+
+#[test]
+fn legendre_preserves_subnormal_samples_on_wide_intervals() {
+    let tiny = f64::from_bits(1);
+    let value = GaussLegendreRule::<5>::new()
+        .unwrap()
+        .integrate(0.0, 1e308, |_| tiny)
+        .unwrap();
+    close(value, tiny * 1e308, 1e-30);
+}
+
+#[test]
+fn adaptive_preserves_subnormal_samples_and_roundoff_on_wide_intervals() {
+    let tiny = f64::from_bits(1);
+    let expected = tiny * 1e308;
+    let mut workspace = AdaptiveWorkspace::<_, _, 8>::new();
+    let result = workspace
+        .integrate(0.0, 1e308, AdaptiveOptions::new(0.0, 1e-12), |_| tiny)
+        .unwrap();
+    close(result.value, expected, 1e-30);
+    assert!(result.abs_error > 0.0 && result.abs_error <= 1e-12 * expected);
+}
+
+#[test]
+fn extreme_quadrature_scaling_preserves_large_samples_and_typed_products() {
+    let rule = GaussLegendreRule::<5>::new().unwrap();
+    let mut workspace = AdaptiveWorkspace::<_, _, 8>::new();
+
+    // Scaling the full-width sample before weighting would overflow here.
+    let large = f64::MAX * 0.75;
+    let profile = |x: f64| (x / 3.0).powi(2) * large;
+    let fixed = rule.integrate(0.0, 3.0, profile).unwrap();
+    let adaptive = workspace
+        .integrate(0.0, 3.0, AdaptiveOptions::new(0.0, 1e-12), profile)
+        .unwrap();
+    close(fixed / large, 1.0, 3e-15);
+    close(adaptive.value / large, 1.0, 3e-15);
+
+    let tiny = f64::from_bits(1);
+    let elapsed = Second::new(1e308);
+    let start = Second::new(0.0);
+    let velocity = |_| Velocity::new(tiny);
+    let fixed: Kilometer = rule.integrate(elapsed, start, velocity).unwrap();
+    let mut workspace = AdaptiveWorkspace::<_, _, 8>::new();
+    let result = workspace
+        .integrate(
+            elapsed,
+            start,
+            AdaptiveOptions::new(Kilometer::new(0.0), 1e-12),
+            velocity,
+        )
+        .unwrap();
+    let value: Kilometer = result.value;
+    let error: Kilometer = result.abs_error;
+    close(fixed.value(), -tiny * elapsed.value(), 1e-30);
+    close(value.value(), fixed.value(), 1e-30);
+    assert!(error.value() > 0.0);
+}
+
+#[test]
+fn quadrature_reports_unrepresentable_extreme_estimates() {
+    let rule = GaussLegendreRule::<5>::new().unwrap();
+    let mut workspace = AdaptiveWorkspace::<_, _, 8>::new();
+    let options = AdaptiveOptions::new(0.0, 1e-12);
+    let tiny = f64::from_bits(1);
+    assert_eq!(rule.integrate(0.0, 0.25, |_| tiny), Err(NonFiniteEstimate));
+    assert_eq!(
+        workspace
+            .integrate(0.0, 0.25, options, |_| tiny)
+            .unwrap_err()
+            .reason,
+        NonFiniteEstimate
+    );
+
+    let mixed = |x| if x < 0.5 { tiny } else { f64::MAX };
+    assert_eq!(rule.integrate(0.0, 1.0, mixed), Err(NonFiniteEstimate));
+    assert_eq!(
+        workspace
+            .integrate(0.0, 1.0, options, mixed)
+            .unwrap_err()
+            .reason,
+        NonFiniteEstimate
+    );
+
+    // A very large sample over a tiny width remains representable.
+    let expected = f64::MAX * 1e-308;
+    close(
+        rule.integrate(0.0, 1e-308, |_| f64::MAX).unwrap(),
+        expected,
+        3e-15,
+    );
+    let result = workspace
+        .integrate(0.0, 1e-308, options, |_| f64::MAX)
+        .unwrap();
+    close(result.value, expected, 3e-15);
+    assert!(result.abs_error > 0.0);
+}

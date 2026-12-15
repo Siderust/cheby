@@ -31,7 +31,7 @@
 //! # Ok::<(), sinum::quadrature::adaptive::AdaptiveFailure<f64>>(())
 //! ```
 
-use super::{orientation, Interval, QuadratureError, Sum};
+use super::{normalize_samples, orientation, Interval, QuadratureError, Sum};
 use crate::approximation::chebyshev::{ChebyScalar, ChebyTime, IntegrateWith};
 use qtty::Real;
 
@@ -184,7 +184,11 @@ impl<X: ChebyTime, R: ChebyScalar + PartialOrd, const N: usize> AdaptiveWorkspac
     /// `X` through [`IntegrateWith`]. Limits and tolerances apply globally.
     /// Invalid inputs, non-finite arithmetic or samples, insufficient
     /// resources, and unavailable representable midpoints return an error.
-    /// Very small intermediate values can underflow in floating-point arithmetic.
+    /// Samples are rescaled before weighting at extreme magnitudes. An
+    /// unsupported sample range or a nonzero panel whose value and error both
+    /// round to zero returns [`QuadratureError::NonFiniteEstimate`].
+    /// The error estimate can round to zero for a representable subnormal
+    /// integral.
     ///
     /// An absolute tolerance in integrand units is a type error.
     ///
@@ -396,31 +400,33 @@ where
         }
     };
 
-    let mut samples = [(T::zero(), 0.0); SAMPLES];
-    samples[0] = (sample(mid)?, KRONROD[7] * 0.5);
-    let mut gauss = Sum::new();
-    gauss.add(samples[0].0 * (GAUSS[3] * 0.5));
+    let mut samples = [T::zero(); SAMPLES];
+    samples[0] = sample(mid)?;
     for (i, &node) in NODES[..7].iter().enumerate() {
-        let left = sample(interval.node(-node))?;
-        let right = sample(interval.node(node))?;
-        samples[2 * i + 1] = (left, KRONROD[i] * 0.5);
-        samples[2 * i + 2] = (right, KRONROD[i] * 0.5);
-        if i % 2 == 1 {
-            let weight = GAUSS[i / 2] * 0.5;
-            gauss.add(left * weight);
-            gauss.add(right * weight);
-        }
+        samples[2 * i + 1] = sample(interval.node(-node))?;
+        samples[2 * i + 2] = sample(interval.node(node))?;
+    }
+    let restore = normalize_samples(&mut samples)?;
+
+    let weights = core::iter::once(KRONROD[7])
+        .chain(KRONROD[..7].iter().flat_map(|&weight| [weight, weight]))
+        .map(|weight| weight * 0.5);
+    let mut gauss = Sum::new();
+    gauss.add(samples[0] * (GAUSS[3] * 0.5));
+    for (i, &weight) in GAUSS[..3].iter().enumerate() {
+        gauss.add(samples[4 * i + 3] * (weight * 0.5));
+        gauss.add(samples[4 * i + 4] * (weight * 0.5));
     }
 
     let mut kronrod = Sum::new();
     let mut abs_mean = Sum::new();
-    for &(value, weight) in &samples {
+    for (&value, weight) in samples.iter().zip(weights.clone()) {
         kronrod.add(value * weight);
         abs_mean.add(absolute(value) * weight);
     }
     let mean = kronrod.value();
     let mut deviation = Sum::new();
-    for (value, weight) in samples {
+    for (value, weight) in samples.into_iter().zip(weights) {
         deviation.add(absolute(value * weight - mean * weight));
     }
     let delta = absolute(mean * 0.5 - gauss.value() * 0.5);
@@ -432,9 +438,10 @@ where
         delta * 2.0
     };
 
-    let value = interval.scale(mean);
-    let integrated_error = interval.scale(weighted_error);
-    let floor = interval.scale(abs_mean.value() * (50.0 * f64::EPSILON));
+    let value = interval.scale(mean, restore);
+    let integrated_error = interval.scale(weighted_error, restore);
+    let abs_mean = abs_mean.value();
+    let floor = interval.scale(abs_mean * (50.0 * f64::EPSILON), restore);
     let error = if floor.magnitude() > integrated_error.magnitude() {
         floor
     } else {
@@ -443,6 +450,7 @@ where
     if !value.magnitude().is_finite()
         || !integrated_error.magnitude().is_finite()
         || !floor.magnitude().is_finite()
+        || (value.magnitude() == 0.0 && error.magnitude() == 0.0 && abs_mean.magnitude() > 0.0)
     {
         return Err(QuadratureError::NonFiniteEstimate);
     }

@@ -9,7 +9,8 @@
 //! a three-term recurrence. Compared with coefficient tables, this covers
 //! all supported orders with constant source size. Construction costs
 //! O(N²) time and the cached arrays use O(N) space. Each integration takes
-//! N evaluations. No allocation or `std` is required.
+//! N evaluations and uses O(N) temporary stack space to rescale extreme
+//! samples before weighting. No allocation or `std` is required.
 //!
 //! See [DLMF §3.5](https://dlmf.nist.gov/3.5) for Gaussian rules and weights.
 //!
@@ -25,7 +26,7 @@
 #[cfg(not(feature = "std"))]
 use qtty::Transcendental;
 
-use super::{orientation, Interval, QuadratureError, Sum};
+use super::{normalize_samples, orientation, Interval, QuadratureError, Sum};
 use crate::approximation::chebyshev::{ChebyScalar, ChebyTime, Domain, IntegrateWith};
 
 /// A reusable `N`-point rule on `[-1, 1]`.
@@ -83,7 +84,8 @@ impl<const N: usize> GaussLegendreRule<N> {
     /// Reversing the bounds negates the result. Equal bounds return zero
     /// without sampling. At machine-scale widths, mapped nodes can round
     /// to the same coordinate or to an endpoint. Invalid bounds and
-    /// non-finite samples or estimates return an error.
+    /// non-finite samples, unsupported sample ranges, and unrepresentable
+    /// estimates return an error.
     pub fn integrate<T, X>(
         &self,
         start: X,
@@ -104,16 +106,21 @@ impl<const N: usize> GaussLegendreRule<N> {
         } else {
             Interval::new(end, start)
         };
-        let mut mean = Sum::new();
-        for (&node, &weight) in self.nodes.iter().zip(&self.weights) {
-            let sample = f(interval.node(node));
+        let mut samples = [T::zero(); N];
+        for (&node, sample) in self.nodes.iter().zip(&mut samples) {
+            *sample = f(interval.node(node));
             if !sample.magnitude().is_finite() {
                 return Err(QuadratureError::NonFiniteIntegrand);
             }
+        }
+        let restore = normalize_samples(&mut samples)?;
+        let mut mean = Sum::new();
+        for (sample, &weight) in samples.into_iter().zip(&self.weights) {
             mean.add(sample * (0.5 * weight));
         }
-        let value = interval.scale(mean.value()) * sign;
-        if !value.magnitude().is_finite() {
+        let mean = mean.value();
+        let value = interval.scale(mean, restore) * sign;
+        if !value.magnitude().is_finite() || (value.magnitude() == 0.0 && mean.magnitude() > 0.0) {
             return Err(QuadratureError::NonFiniteEstimate);
         }
         Ok(value)
