@@ -299,21 +299,25 @@ where
     }
 }
 
-struct Slot<X> {
+struct Slot<X, V> {
     pending: bool,
     last_fired: Option<X>,
-    rearm_after: Option<X>,
+    rearm_after: Option<(X, Ordering)>,
     sign: Ordering,
+    before: Option<V>,
+    approach: Option<V>,
     candidate: Option<X>,
 }
 
-impl<X> Default for Slot<X> {
+impl<X, V> Default for Slot<X, V> {
     fn default() -> Self {
         Self {
             pending: false,
             last_fired: None,
             rearm_after: None,
             sign: Ordering::Equal,
+            before: None,
+            approach: None,
             candidate: None,
         }
     }
@@ -321,7 +325,7 @@ impl<X> Default for Slot<X> {
 
 struct Run<'e, 'a, X, S, M, V, E> {
     events: &'e mut [Event<'a, X, S, M, V, E>],
-    slots: Vec<Slot<X>>,
+    slots: Vec<Slot<X, V>>,
     mode: M,
     delivered: usize,
     max_events: usize,
@@ -368,11 +372,17 @@ impl<S, I, N: ErrorNorm<S, I>> ErrorNorm<S, I> for BorrowedNorm<'_, N> {
 /// After any delivered batch, the continuous solver restarts from the last
 /// action's state and mode. The accepted-step remainder, interpolant, slope
 /// and controller history are discarded. The observer sees the distinct
-/// pre- and post-action states. A fired indicator skips the first sampling
-/// gap of the restarted step and can trigger again after a nonzero sample
-/// strictly beyond its own candidate coordinate (or the reset coordinate,
-/// whichever lies later in traversal order).
-/// Departure from a sampled zero does not fire an action.
+/// pre- and post-action states. A zero sample cannot start a crossing.
+/// For a refined root, search normally resumes at or beyond the later of
+/// its candidate and its group coordinate. At that boundary the indicator
+/// must have left the approach sign to arm the next gap. A guard inside a
+/// sampling gap becomes an explicit sample, without shifting the coordinate.
+/// A batch that changes the indicator at the action coordinate can remove
+/// this guard immediately: its new nonzero value must be on the arrival side
+/// or farther from zero on the approach side than the final bracket sample.
+/// This uses the sampled bracket as evidence on the interpolated trajectory.
+/// A small change that stays on the approach side inside that uncertainty
+/// region leaves the guard in place. Departure from zero does not fire.
 ///
 /// Discovery is best effort by default. With minimum_separation, the
 /// driver checks that actual sampling gaps are strictly shorter than the
@@ -519,16 +529,19 @@ where
         for (index, (event, slot)) in self.events.iter_mut().zip(&mut self.slots).enumerate() {
             match &mut event.trigger {
                 Trigger::Scheduled(at) => slot.pending |= *at == point.x,
-                Trigger::Root(direction, indicator) if !slot.pending => {
-                    slot.sign = sign_at(point.x, indicator(point.x, &point.state, &self.mode))
-                        .map_err(|source| Error::Search {
-                            event: index,
-                            source,
-                        })?;
-                    slot.pending =
-                        initial && *direction == Direction::Any && slot.sign == Ordering::Equal;
+                Trigger::Root(direction, indicator) => {
+                    let (value, sign) =
+                        sign_at(point.x, indicator(point.x, &point.state, &self.mode)).map_err(
+                            |source| Error::Search {
+                                event: index,
+                                source,
+                            },
+                        )?;
+                    slot.before = Some(value);
+                    slot.sign = sign;
+                    slot.pending |=
+                        initial && *direction == Direction::Any && sign == Ordering::Equal;
                 }
-                Trigger::Root(..) => {}
             }
             if initial {
                 slot.candidate = None;
@@ -543,6 +556,7 @@ where
         observe: &mut impl FnMut(Occurrence<'_, X, S>),
     ) -> Result<Option<usize>, Error<X, D, E>> {
         let at = point.x;
+        let mut batch_changed = false;
         while let Some(index) = self.slots.iter().position(|slot| slot.pending) {
             if self.delivered == self.max_events {
                 return Err(Error::EventLimit { event: index, at });
@@ -579,16 +593,51 @@ where
             let slot = &mut self.slots[index];
             slot.pending = false;
             slot.last_fired = Some(at);
-            slot.rearm_after = Some(
-                slot.candidate
-                    .filter(|&candidate| advances(at, candidate, self.forward))
-                    .unwrap_or(at),
-            );
+            slot.rearm_after = slot.approach.map(|approach| {
+                (
+                    slot.candidate
+                        .filter(|&candidate| advances(at, candidate, self.forward))
+                        .unwrap_or(at),
+                    if approach < V::zero() {
+                        Ordering::Less
+                    } else {
+                        Ordering::Greater
+                    },
+                )
+            });
             if action.terminate {
                 return Ok(Some(index));
             }
             if changed {
+                batch_changed = true;
                 self.activate_after_reset(point)?;
+            }
+        }
+        if batch_changed {
+            for (index, (event, slot)) in self.events.iter_mut().zip(&mut self.slots).enumerate() {
+                if slot.last_fired != Some(at) || slot.rearm_after.is_none() {
+                    continue;
+                }
+                if let Trigger::Root(_, indicator) = &mut event.trigger {
+                    let (value, sign) = sign_at(at, indicator(at, &point.state, &self.mode))
+                        .map_err(|source| Error::Search {
+                            event: index,
+                            source,
+                        })?;
+                    let Some(approach) = slot.approach else {
+                        continue;
+                    };
+                    // The final approach sample bounds the residual on its side
+                    // of the sampled bracket. A larger excursion can start a new crossing.
+                    let outside_approach = if approach < V::zero() {
+                        value < approach || value > V::zero()
+                    } else {
+                        value > approach || value < V::zero()
+                    };
+                    if sign != Ordering::Equal && slot.before != Some(value) && outside_approach {
+                        slot.rearm_after = None;
+                    }
+                }
             }
         }
         Ok(None)
@@ -600,16 +649,16 @@ where
                 continue;
             }
             if let Trigger::Root(direction, indicator) = &mut event.trigger {
-                let sign = sign_at(point.x, indicator(point.x, &point.state, &self.mode)).map_err(
-                    |source| Error::Search {
+                let (_, sign) = sign_at(point.x, indicator(point.x, &point.state, &self.mode))
+                    .map_err(|source| Error::Search {
                         event: index,
                         source,
-                    },
-                )?;
+                    })?;
                 slot.pending = direction.accepts(slot.sign, sign, self.forward);
                 slot.sign = sign;
                 if slot.pending {
                     slot.candidate = None;
+                    slot.approach = None;
                 }
             }
         }
@@ -620,7 +669,7 @@ where
 fn sign_at<X: Copy, V: EventValue, E>(
     at: X,
     value: Result<V, E>,
-) -> Result<Ordering, SearchError<X, EvaluationError<E>>> {
+) -> Result<(V, Ordering), SearchError<X, EvaluationError<E>>> {
     let source = |source| SearchError::Evaluation {
         at,
         source: EvaluationError::Indicator(source),
@@ -631,12 +680,13 @@ fn sign_at<X: Copy, V: EventValue, E>(
     }
     value
         .partial_cmp(&V::zero())
+        .map(|sign| (value, sign))
         .ok_or(SearchError::NonFiniteValue(at))
 }
 
 fn search_step<X, S, M, V, D, E>(
     events: &mut [Event<'_, X, S, M, V, E>],
-    slots: &mut [Slot<X>],
+    slots: &mut [Slot<X, V>],
     mode: &M,
     step: &HermiteStep<'_, X, S>,
     options: Options<X::Step>,
@@ -650,6 +700,7 @@ where
     let mut first = None;
     let mut scheduled = None;
     for (index, (event, slot)) in events.iter_mut().zip(slots.iter_mut()).enumerate() {
+        slot.approach = None;
         slot.candidate = match &mut event.trigger {
             Trigger::Scheduled(at) => {
                 let candidate = (*at == step.end().x).then_some(*at);
@@ -666,7 +717,7 @@ where
                         })?;
                     sign_at(at, indicator(at, state.as_ref(), mode))
                 };
-                first_crossing(
+                let crossing = first_crossing(
                     step.start().x,
                     step.end().x,
                     *direction,
@@ -674,7 +725,9 @@ where
                     options,
                     index,
                     sign,
-                )?
+                )?;
+                slot.approach = crossing.map(|(_, value)| value);
+                crossing.map(|(at, _)| at)
             }
         };
         if let Some(at) = slot.candidate {
@@ -695,17 +748,18 @@ where
     Ok(Some(at))
 }
 
-fn first_crossing<X, D, E>(
+fn first_crossing<X, V, D, E>(
     start: X,
     end: X,
     direction: Direction,
-    rearm_after: Option<X>,
+    rearm_after: Option<(X, Ordering)>,
     options: Options<X::Step>,
     event: usize,
-    mut sign: impl FnMut(X) -> Result<Ordering, SearchError<X, EvaluationError<E>>>,
-) -> Result<Option<X>, Error<X, D, E>>
+    mut sign: impl FnMut(X) -> Result<(V, Ordering), SearchError<X, EvaluationError<E>>>,
+) -> Result<Option<(X, V)>, Error<X, D, E>>
 where
     X: Coordinate,
+    V: Copy,
 {
     let SearchOptions {
         step,
@@ -724,8 +778,16 @@ where
         sign(at)
     };
     let search_error = |source| Error::Search { event, source };
-    let mut previous_sign = sample(start).map_err(search_error)?;
-    for gap in sample_gaps(start, end, |x| x.shifted(increment)) {
+    let (mut previous_value, mut previous_sign) = sample(start).map_err(search_error)?;
+    for gap in sample_gaps(start, end, |x| {
+        let next = x.shifted(increment);
+        if let Some((at, _)) = rearm_after {
+            if advances(x, at, forward) && advances(at, next, forward) {
+                return at;
+            }
+        }
+        next
+    }) {
         let (previous, next) = gap.map_err(|at| search_error(SearchError::ScanStalled(at)))?;
         if !next.is_finite() {
             return Err(search_error(SearchError::ScanStalled(previous)));
@@ -741,8 +803,10 @@ where
                 return Err(Error::InsufficientSampling { event, start, end });
             }
         }
-        let next_sign = sample(next).map_err(search_error)?;
-        let armed = rearm_after.is_none_or(|at| advances(at, previous, forward));
+        let (next_value, next_sign) = sample(next).map_err(search_error)?;
+        let armed = rearm_after.is_none_or(|(at, approach)| {
+            advances(at, previous, forward) || (at == previous && previous_sign != approach)
+        });
         if armed && direction.accepts(previous_sign, next_sign, forward) {
             let (_, at) = refine_bracket(
                 previous,
@@ -751,11 +815,18 @@ where
                 max_refinements,
                 |a, b| width(a, b) > boundary_tolerance,
                 |a, b| a.shifted(b.difference(a).scaled(0.5)),
-                |x| Ok(sample(x)? == previous_sign),
+                |x| {
+                    let (value, sign) = sample(x)?;
+                    if sign == previous_sign {
+                        previous_value = value;
+                    }
+                    Ok(sign == previous_sign)
+                },
             )
             .map_err(search_error)?;
-            return Ok(Some(at));
+            return Ok(Some((at, previous_value)));
         }
+        previous_value = next_value;
         previous_sign = next_sign;
     }
     Ok(None)

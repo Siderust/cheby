@@ -725,3 +725,119 @@ fn refinement_reports_when_adjacent_coordinates_have_no_midpoint() {
             if start == x && end == x + 2.0
     ));
 }
+
+#[test]
+fn reset_or_mode_change_rearms_inside_first_gap_in_both_directions() {
+    for backward in [false, true] {
+        for switch_mode in [false, true] {
+            let (start, end, offset) = if backward {
+                (1.0, 0.0, -0.04)
+            } else {
+                (0.0, 1.0, 0.04)
+            };
+            let mut indicator = |_, y: &f64, mode: &f64| Ok::<_, &str>(*y - *mode);
+            let mut delivered = 0;
+            let mut action = |_, _: &f64, _: &f64| {
+                delivered += 1;
+                Ok(if delivered == 2 {
+                    Action {
+                        terminate: true,
+                        ..Action::default()
+                    }
+                } else if switch_mode {
+                    Action {
+                        mode: Some(0.37 + offset),
+                        ..Action::default()
+                    }
+                } else {
+                    Action {
+                        state: Some(0.37 - offset),
+                        ..Action::default()
+                    }
+                })
+            };
+            let mut hits = Vec::new();
+            let result = solve(
+                Point {
+                    x: start,
+                    state: start,
+                },
+                end,
+                options(AdaptiveMethod::Dopri5),
+                Model {
+                    mode: 0.37,
+                    rhs: |_: &f64, _, _: &f64| Ok::<_, &str>(1.0),
+                },
+                norm(),
+                &mut [Event::root(Direction::Rising, &mut indicator, &mut action)],
+                |hit| hits.push(hit.at),
+            )
+            .unwrap();
+            assert_eq!(result.termination, Termination::Event(0));
+            assert_eq!(hits.len(), 2);
+            assert_abs_diff_eq!(hits[0], 0.37, epsilon = 2.0 * ROOT_TOL);
+            assert_abs_diff_eq!(hits[1], 0.37 + offset, epsilon = 3.0 * ROOT_TOL);
+        }
+    }
+}
+
+#[test]
+fn grouped_no_op_does_not_repeat_an_approximate_root() {
+    let mut config = options(AdaptiveMethod::Dopri5);
+    // Deliberately loose bracket, so the second candidate is later than
+    // the selected group coordinate and still has its approach sign there.
+    config.search.boundary_tolerance = 0.02;
+    let mut first = |x: f64, _: &f64, _: &()| Ok(x - 0.24);
+    let mut second = |x: f64, _: &f64, _: &()| Ok(x - 0.26);
+    let mut keep = |_, _: &f64, _: &()| Ok(Action::default());
+    let mut keep_second = keep;
+    let mut schedule = keep;
+    let mut hits = Vec::new();
+    let result = run_scalar(
+        (0.0, 1.0),
+        config,
+        &mut [
+            Event::root(Direction::Any, &mut first, &mut keep),
+            Event::scheduled(0.245, &mut schedule),
+            Event::root(Direction::Any, &mut second, &mut keep_second),
+        ],
+        |hit| hits.push((hit.event, hit.at)),
+    )
+    .unwrap();
+    // The schedule precedes the second root, so those two deliveries remain
+    // separate. The first root is grouped with the schedule.
+    assert_eq!(result.events, 3);
+    assert_eq!(&hits[..2], &[(0, 0.245), (1, 0.245)]);
+    assert!((0.26..=0.28).contains(&hits[2].1));
+
+    hits.clear();
+    let result = run_scalar(
+        (0.0, 1.0),
+        config,
+        &mut [
+            Event::root(Direction::Any, &mut first, &mut keep),
+            Event::root(Direction::Any, &mut second, &mut keep_second),
+        ],
+        |hit| hits.push((hit.event, hit.at)),
+    )
+    .unwrap();
+    assert_eq!(result.events, 2);
+    assert_eq!(hits, [(0, 0.25), (1, 0.25)]);
+}
+
+#[test]
+fn isolated_no_op_can_find_another_crossing_in_the_first_gap() {
+    let mut root = |x: f64, _: &f64, _: &()| Ok((x - 0.24) * (0.29 - x));
+    let mut keep = |_, _: &f64, _: &()| Ok(Action::default());
+    let mut hits = Vec::new();
+    run_scalar(
+        (0.0, 0.32),
+        options(AdaptiveMethod::Dopri5),
+        &mut [Event::root(Direction::Any, &mut root, &mut keep)],
+        |hit| hits.push(hit.at),
+    )
+    .unwrap();
+    assert_eq!(hits.len(), 2);
+    assert_abs_diff_eq!(hits[0], 0.24, epsilon = 2.0 * ROOT_TOL);
+    assert_abs_diff_eq!(hits[1], 0.29, epsilon = 2.0 * ROOT_TOL);
+}

@@ -139,10 +139,22 @@ among pending members and see the state left by earlier actions. Membership is
 latched. A reset can add a new member when another indicator arrives at zero
 or jumps signs. Each registration can run only once at that coordinate.
 The first terminal action applies its changes, reports the resulting state,
-and stops further delivery. A fired root can rearm from a nonzero sample
-strictly later in traversal than both its action and its candidate. This
-suppresses cascades caused by restarting on the just-refined root, and also
-excludes the intervening sampling gaps from detection for that registration.
+and stops further delivery. A refined root's rearming boundary is the later of its group coordinate
+and its individual candidate in traversal order. The scanner samples this
+boundary if it falls inside a discovery gap. A nonzero sample on the
+arrival side arms the next gap at the boundary. If the indicator still has
+the approach sign there, rearming requires a later nonzero sample. This
+avoids redelivering an unchanged root when the group acts earlier than its
+individual candidate.
+
+A state or mode change can arm the restart immediately. The final batch
+must change the indicator at the action coordinate to a nonzero value on
+the arrival side, or to an approach-side value farther from zero than the
+final approach sample of its own refined bracket. The latter establishes
+a new excursion beyond the sampled approach-side residual. Smaller changes
+on the approach side retain the coordinate guard. This criterion concerns
+the sampled trajectory and does not bound the residual of the physical
+model. Roots in a guarded gap and excursions between samples can be missed.
 A zero plateau can trigger on arrival. Leaving a sampled plateau does not
 trigger an action. Finite work budgets and strict grid advance checks bound
 repeated processing even on trajectories with accumulating event times.
