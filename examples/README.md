@@ -176,6 +176,20 @@ Handle budget exhaustion for a cycling map and inspect its last state and diagno
 Run any fixed-point example with
 `cargo run --no-default-features --features nonlinear --example <name>`.
 
+## Portable consumer workload
+
+### `35_portable_kernels`
+
+Check typed Chebyshev fitting, Gaussian and adaptive quadrature, fixed-point
+iteration, RK4 and spectral differentiation against analytical solutions.
+Run the host example with the same core-only Sinum features as the QEMU
+firmware. See the [portability matrix](../docs/portability.md) for target commands.
+
+```sh
+cargo run --no-default-features --features approx,quadrature,nonlinear,ode,spectral-core \
+  --example 35_portable_kernels
+```
+
 ## Feature-to-example map
 
 | Feature       | Examples |
@@ -191,6 +205,7 @@ Run any fixed-point example with
 | `ode` | `08_ode_rk4`, `09_ode_dopri5`, `10_ode_dop853_dense`, `11_ode_typed_distance` |
 | `nonlinear`    | `31_fixed_point_scalar`, `32_fixed_point_system`, `33_fixed_point_quantities`, `34_fixed_point_nonconvergence` |
 | `quadrature`   | `19_clenshaw_curtis_integral`, `20_gauss_chebyshev`, `27_gauss_legendre`, `28_adaptive_quadrature`, `29_split_quadrature`, `30_typed_quadrature` |
+| `approx,quadrature,nonlinear,ode,spectral-core` | `35_portable_kernels` |
 | `spectral`     | `21_spectral_differentiation` |
 | `binary`       | `22_binary_roundtrip` |
 | `ode,alloc` | `25_ode_bouncing_ball`, `26_ode_scheduled_switch` |

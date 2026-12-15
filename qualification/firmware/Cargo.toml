@@ -1,0 +1,24 @@
+[package]
+name = "sinum-firmware-smoke"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[features]
+host = ["sinum/std"]
+alloc = ["sinum/alloc"]
+portable-alloc = [
+    "alloc", "sinum/adaptive", "sinum/minimax", "sinum/piecewise",
+    "sinum/spectral", "sinum/serde", "sinum/binary",
+]
+
+[dependencies]
+qtty = { version = "0.9.0", default-features = false }
+sinum = { path = "../..", default-features = false, features = [
+    "approx", "calculus", "nonlinear", "quadrature", "ode", "spectral-core",
+] }
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = true

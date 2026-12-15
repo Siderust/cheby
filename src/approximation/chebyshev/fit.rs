@@ -3,53 +3,116 @@
 //! The fixed-size fitter samples at roots of `T_N` and applies the direct
 //! discrete-cosine coefficient formula. With `T_j(x_k) = cos(j θ_k)` evaluated
 //! by Chebyshev recurrence in `j`, the work is `O(N²)` multiplies-and-adds
-//! and only `O(N)` calls to `cos` (used to build the node grid once).
+//! and only `O(N)` calls to `cos` (one per streamed node).
 
-use crate::approximation::chebyshev::{
-    nodes, ChebyScalar, ChebySeries, ChebySeriesOn, Domain, NodeKind,
-};
-
-#[cfg(all(feature = "alloc", not(feature = "std")))]
-use qtty::Transcendental;
+use super::nodes::root_node;
+use super::{ChebyScalar, ChebySeries, ChebySeriesOn, Domain};
 
 #[cfg(feature = "alloc")]
 use crate::approximation::chebyshev::{ChebyError, ChebySeriesDyn};
 #[cfg(feature = "alloc")]
 use alloc::vec::Vec;
 
+/// Failure of caller-buffer coefficient fitting.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FitError {
+    /// At least one sample is required.
+    EmptySamples,
+    /// The output length must equal the sample count.
+    OutputLength,
+    /// A sample is NaN or infinite.
+    NonFiniteSample,
+    /// A coefficient became non-finite during fitting.
+    NonFiniteCoefficient,
+}
+
+impl core::fmt::Display for FitError {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.write_str(match self {
+            Self::EmptySamples => "no fitting samples",
+            Self::OutputLength => "coefficient buffer length must match sample count",
+            Self::NonFiniteSample => "non-finite fitting sample",
+            Self::NonFiniteCoefficient => "non-finite fitted coefficient",
+        })
+    }
+}
+
+impl core::error::Error for FitError {}
+
+/// Fit coefficients into a caller-provided slice from values at the roots of
+/// `T_N`, in the order returned by [`crate::chebyshev_roots`].
+///
+/// Both slices must have the same nonzero length `N`. The output is ordered
+/// from `T_0` to `T_{N-1}` and preserves the sample units. The transform
+/// takes O(N²) work, O(N) cosine calls and O(1) additional storage. Samples
+/// and intermediate sums must fit the scalar's representable range.
+/// Input errors leave the output untouched. On coefficient overflow the
+/// output is unspecified and may be reused on the next call.
+pub fn fit_coeffs_into<T: ChebyScalar>(values: &[T], coeffs: &mut [T]) -> Result<(), FitError> {
+    if values.is_empty() {
+        return Err(FitError::EmptySamples);
+    }
+    if values.len() != coeffs.len() {
+        return Err(FitError::OutputLength);
+    }
+    if values.iter().any(|value| !value.magnitude().is_finite()) {
+        return Err(FitError::NonFiniteSample);
+    }
+    accumulate_coeffs(
+        values
+            .iter()
+            .copied()
+            .zip((0..values.len()).map(|k| root_node(k, values.len()))),
+        coeffs,
+    );
+    if coeffs.iter().any(|value| !value.magnitude().is_finite()) {
+        return Err(FitError::NonFiniteCoefficient);
+    }
+    Ok(())
+}
+
 /// Compute Chebyshev coefficients from values sampled at roots of `T_N`.
 ///
 /// Uses the Chebyshev three-term recurrence to generate `T_j(x_k)` for each
-/// sample `k` in a single pass over `j`, avoiding `N²` `cos()` calls.
+/// sample `k` in a single pass over `j`, avoiding `N²` cosine calls.
 #[inline]
 pub fn fit_coeffs<T: ChebyScalar, const N: usize>(values: &[T; N]) -> [T; N] {
-    let xs = nodes::<N>(NodeKind::Roots);
     let mut coeffs = [T::zero(); N];
-    accumulate_coeffs(values.as_slice(), &xs, &mut coeffs);
+    accumulate_coeffs(
+        values.iter().copied().zip((0..N).map(|k| root_node(k, N))),
+        &mut coeffs,
+    );
     coeffs
 }
 
 /// Compute dynamic Chebyshev coefficients from samples at supplied unit nodes.
 #[cfg(feature = "alloc")]
 pub fn fit_coeffs_dyn(values: &[f64], unit_nodes: &[f64]) -> Vec<f64> {
+    debug_assert!(values.is_empty() || values.len() == unit_nodes.len());
     let mut coeffs = alloc::vec![0.0_f64; values.len()];
-    accumulate_coeffs(values, unit_nodes, &mut coeffs);
+    let samples = values
+        .iter()
+        .copied()
+        .enumerate()
+        .map(|(k, value)| (value, unit_nodes[k]));
+    accumulate_coeffs(samples, &mut coeffs);
     coeffs
 }
 
-fn accumulate_coeffs<T: ChebyScalar>(values: &[T], unit_nodes: &[f64], coeffs: &mut [T]) {
-    let n = values.len();
-    if n == 0 || coeffs.len() != n {
+pub(super) fn accumulate_coeffs<T: ChebyScalar>(
+    samples: impl Iterator<Item = (T, f64)>,
+    coeffs: &mut [T],
+) {
+    let n = coeffs.len();
+    if n == 0 {
         return;
     }
-    debug_assert_eq!(n, unit_nodes.len());
 
     for coeff in coeffs.iter_mut() {
         *coeff = T::zero();
     }
 
-    for (k, &v) in values.iter().enumerate() {
-        let x = unit_nodes[k];
+    for (v, x) in samples {
         coeffs[0] = coeffs[0] + v;
         if n > 1 {
             coeffs[1] = coeffs[1] + v * x;
@@ -76,9 +139,13 @@ fn accumulate_coeffs<T: ChebyScalar>(values: &[T], unit_nodes: &[f64], coeffs: &
 /// Fit a Chebyshev series on normalized `[-1, 1]`.
 #[inline]
 pub fn fit_from_fn<T: ChebyScalar, const N: usize>(f: impl Fn(f64) -> T) -> ChebySeries<T, N> {
-    let xs = nodes::<N>(NodeKind::Roots);
-    let values = core::array::from_fn(|k| f(xs[k]));
-    ChebySeries::new(fit_coeffs(&values))
+    let mut coeffs = [T::zero(); N];
+    let samples = (0..N).map(|k| {
+        let x = root_node(k, N);
+        (f(x), x)
+    });
+    accumulate_coeffs(samples, &mut coeffs);
+    ChebySeries::new(coeffs)
 }
 
 /// Fit a dynamic Chebyshev series of polynomial `degree` on normalized `[-1, 1]`.
@@ -91,18 +158,13 @@ pub fn fit_dyn_from_fn(
     mut f: impl FnMut(f64) -> f64,
 ) -> Result<ChebySeriesDyn<f64>, ChebyError> {
     let n = degree.saturating_add(1);
-    let unit_nodes = unit_root_nodes(n);
-    let values: Vec<f64> = unit_nodes.iter().map(|&x| f(x)).collect();
-    let coeffs = fit_coeffs_dyn(&values, &unit_nodes);
+    let mut coeffs = alloc::vec![0.0; n];
+    let samples = (0..n).map(|k| {
+        let x = root_node(k, n);
+        (f(x), x)
+    });
+    accumulate_coeffs(samples, &mut coeffs);
     ChebySeriesDyn::new(coeffs)
-}
-
-#[cfg(feature = "alloc")]
-fn unit_root_nodes(n: usize) -> Vec<f64> {
-    let nf = n as f64;
-    (0..n)
-        .map(|k| (core::f64::consts::PI * (2.0 * k as f64 + 1.0) / (2.0 * nf)).cos())
-        .collect()
 }
 
 /// Fit a Chebyshev series on a physical domain.
@@ -115,7 +177,5 @@ where
     T: ChebyScalar,
     X: crate::approximation::chebyshev::ChebyTime,
 {
-    let xs = crate::approximation::chebyshev::nodes::nodes_mapped::<X, N>(domain, NodeKind::Roots);
-    let values = core::array::from_fn(|k| f(xs[k]));
-    ChebySeriesOn::new(domain, ChebySeries::new(fit_coeffs(&values)))
+    ChebySeriesOn::new(domain, fit_from_fn(|x| f(domain.denormalize(x))))
 }

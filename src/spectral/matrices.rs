@@ -7,7 +7,7 @@ use alloc::vec::Vec;
 pub struct Matrix {
     rows: usize,
     cols: usize,
-    data: Vec<f64>,
+    pub(super) data: Vec<f64>,
 }
 
 impl Matrix {

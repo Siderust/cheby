@@ -33,7 +33,8 @@ piecewise = ["alloc", "approx"]
 ode = []
 nonlinear = []
 quadrature = []
-spectral = ["calculus", "alloc"]
+spectral-core = []
+spectral = ["spectral-core", "calculus", "alloc"]
 
 serde = ["dep:serde", "qtty/serde", "alloc"]
 binary = ["alloc"]
@@ -193,3 +194,7 @@ required-features = ["nonlinear"]
 [[example]]
 name = "34_fixed_point_nonconvergence"
 required-features = ["nonlinear"]
+
+[[example]]
+name = "35_portable_kernels"
+required-features = ["approx", "quadrature", "nonlinear", "ode", "spectral-core"]

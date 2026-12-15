@@ -21,16 +21,16 @@ pub enum NodeKind {
     GaussLobatto,
 }
 
+#[inline]
+pub(crate) fn root_node(index: usize, count: usize) -> f64 {
+    (core::f64::consts::PI * (2.0 * index as f64 + 1.0) / (2.0 * count as f64)).cos()
+}
+
 /// Return `N` nodes in `[-1, 1]`.
 #[inline]
 pub fn nodes<const N: usize>(kind: NodeKind) -> [f64; N] {
     match kind {
-        NodeKind::Roots | NodeKind::Gauss => {
-            let n = N as f64;
-            core::array::from_fn(|k| {
-                (core::f64::consts::PI * (2.0 * k as f64 + 1.0) / (2.0 * n)).cos()
-            })
-        }
+        NodeKind::Roots | NodeKind::Gauss => core::array::from_fn(|k| root_node(k, N)),
         NodeKind::Extrema | NodeKind::Lobatto | NodeKind::GaussLobatto => {
             if N == 1 {
                 [0.0; N]
