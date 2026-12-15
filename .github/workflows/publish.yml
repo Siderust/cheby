@@ -29,7 +29,7 @@ permissions:
 jobs:
   publish:
     if: '!inputs.github_release_only'
-    uses: Siderust/DevOps/.github/workflows/publish-cargo.yml@bb80c9121dfe8e4a0eda571a1963435b0cebdd2b
+    uses: Siderust/DevOps/.github/workflows/publish-cargo.yml@6ddee29aa41cb47074868feb06c815bde622e97c
     with:
       release-branch: main
       rust-toolchain: '1.99.0'
@@ -46,9 +46,9 @@ jobs:
     if: always() && !cancelled() && (needs.publish.result == 'success' || inputs.github_release_only)
     permissions:
       contents: write
-    uses: Siderust/DevOps/.github/workflows/publish-github-release.yml@bb80c9121dfe8e4a0eda571a1963435b0cebdd2b
+    uses: Siderust/DevOps/.github/workflows/publish-github-release.yml@6ddee29aa41cb47074868feb06c815bde622e97c
     with:
-      devops-ref: bb80c9121dfe8e4a0eda571a1963435b0cebdd2b
+      devops-ref: 6ddee29aa41cb47074868feb06c815bde622e97c
       required-packages: sinum
       release-tag: ${{ inputs.release_tag || github.ref_name }}
       recovery-commit: ${{ inputs.release_commit }}

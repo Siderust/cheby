@@ -1,4 +1,4 @@
-# Sinum 0.4.2 portability profiles
+# Sinum portability profiles
 
 This matrix describes the source revision containing this guide. Enable
 `default-features = false` on every Sinum dependency edge for portable use.
@@ -161,3 +161,7 @@ flash partitions, and timing are outside these measurements. Determine
 workspace size for the chosen types and target with `core::mem::size_of`;
 for example the five-node spectral workload supplies 30 binary64 entries
 (240 bytes) across its node and matrix buffers.
+
+DevOps v0.2.0 has no shared bare-metal qualification workflow. Sinum runs
+the checks above with its local firmware fixture. Shared workflow support is
+tracked in [Siderust/DevOps#23](https://github.com/Siderust/DevOps/issues/23).
