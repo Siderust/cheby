@@ -13,7 +13,7 @@ portable-alloc = [
 ]
 
 [dependencies]
-qtty = { version = "0.9.0", default-features = false }
+qtty = { version = "0.10.0", default-features = false }
 sinum = { path = "../..", default-features = false, features = [
     "approx", "calculus", "nonlinear", "quadrature", "ode", "spectral-core",
 ] }
