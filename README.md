@@ -31,7 +31,7 @@ and application workflows stay in the corresponding domain libraries.
 | `approximation::chebyshev` | Basis, typed domains, nodes, Clenshaw evaluation, coefficient fitting, adaptive and minimax approximation, series roots, calculus, and piecewise tables |
 | `events` | Fixed-step search and bisection for sign-defined active windows |
 | `interpolation` | Barycentric interpolation of sampled values, with closed-form weights for Chebyshev nodes |
-| `ode` | Typed RK4, DOPRI5, DOP853, and cubic Hermite dense output |
+| `ode` | Typed RK4, DOPRI5, DOP853, cubic Hermite dense output, and event-driven integration with allocation |
 | `quadrature` | Clenshaw–Curtis and weighted Gauss–Chebyshev integration |
 | `spectral` | Chebyshev collocation and differentiation matrices |
 | `io` | Feature-gated coefficient serialization and metadata |
@@ -231,6 +231,19 @@ solvers run with `default-features = false, features = ["ode"]`. See the
 [scientific contract](https://github.com/Siderust/sinum/blob/main/docs/ode.md)
 and [executable examples](https://github.com/Siderust/sinum/blob/main/examples/README.md#ode-integration-ode).
 
+### Event-driven integration
+
+Enable `ode` and `alloc` to use `ode::hybrid::solve` with DOPRI5 or DOP853.
+Register scheduled boundaries or scalar state indicators. Actions can
+replace the state, switch the derivative mode, and stop the solve. The
+observer receives the states on both sides of each action. Event discovery
+spacing, bracket tolerance, and adaptive step bounds are independent.
+A reset ends the continuous segment and discards its pending steps and
+interpolation data. The hybrid solver works with `no_std` and an allocator.
+
+See the [hybrid integration contract](docs/ode.md#hybrid-integration) and
+[executable examples](examples/README.md#hybrid-ode-integration-ode-and-alloc).
+
 ## Quadrature
 
 `quadrature` contains Chebyshev-related rules only: Clenshaw-Curtis style
@@ -260,7 +273,7 @@ Use `default-features = false` for the allocation-free, `no_std` base.
 - `alloc`: dynamic series, series roots, and collected event windows. Can be enabled without `std`.
 - `adaptive`: adaptive fitting.
 - `minimax`: Remez-style approximation.
-- `ode`: allocation-free explicit Runge–Kutta integration and step interpolation.
+- `ode`: allocation-free explicit Runge–Kutta integration and step interpolation. Hybrid integration additionally requires `alloc`.
 - `quadrature`: Chebyshev quadrature.
 - `spectral`: collocation and differentiation matrices.
 - `serde`: serde support for supported table/metadata types.

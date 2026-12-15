@@ -27,6 +27,8 @@ mod adaptive;
 mod algebra;
 mod dense;
 mod error;
+#[cfg(feature = "alloc")]
+pub mod hybrid;
 mod norm;
 mod tableau;
 

@@ -102,6 +102,75 @@ has separate error contributions from the integrator, interpolation, event
 conditioning and search. The event search's discovery and completeness
 conditions still apply.
 
+## Hybrid integration
+
+With `ode` and `alloc`, [`hybrid::solve`](https://docs.rs/sinum/latest/sinum/ode/hybrid/fn.solve.html)
+runs DOPRI5 or DOP853 over consecutive continuous segments. Scheduled
+actions clamp the integration boundary before any new trial. Root actions
+sample each accepted segment's cubic Hermite state, refine a sign transition
+with the same bracketed bisection used for scalar window searches, and
+recover the continuous state at the selected coordinate. The traversal-side
+endpoint of the refined bracket is used. Even if an action simply continues,
+the next segment starts fresh. Work budgets span the solve, including accepted
+trials whose continuation is discarded.
+
+Use `Model::mode` to hold derivative parameters or select a derivative law.
+An `Action` may replace the state and mode together and then optionally
+terminate. A reset must return a finite state in the original state type.
+The next continuous segment uses the resulting state and mode and starts
+with fresh stage slopes, dense output, and step-size controller history.
+Interpolate only within the continuous trajectory from which a segment was
+computed. In particular, a pre-action interpolant cannot describe a reset
+state or the subsequent trajectory. The observer receives both states at each
+delivered action. It can copy them into caller-owned storage as needed.
+
+Scheduled actions include both interval endpoints. Root brackets are located
+in traversal order, with crossing direction defined for increasing coordinate.
+At the initial coordinate an exact zero is eligible for an undirected event.
+A directional event requires arrival from a nonzero sign. This permits delivery
+at accepted-step boundaries and the requested final coordinate. Backward
+models supply their own reset maps, including inverses when appropriate.
+
+Grouping compares represented coordinate differences to the root bracket
+tolerance within a single accepted step. Actions in the group execute at the
+earliest candidate in traversal order, or at an exact scheduled boundary when
+it lies within tolerance of that candidate. Actions run in registration order
+among pending members and see the state left by earlier actions. Membership is
+latched. A reset can add a new member when another indicator arrives at zero
+or jumps signs. Each registration can run only once at that coordinate.
+The first terminal action applies its changes, reports the resulting state,
+and stops further delivery. A fired root can rearm from a nonzero sample
+strictly later in traversal than both its action and its candidate. This
+suppresses cascades caused by restarting on the just-refined root, and also
+excludes the intervening sampling gaps from detection for that registration.
+A zero plateau can trigger on arrival. Leaving a sampled plateau does not
+trigger an action. Finite work budgets and strict grid advance checks bound
+repeated processing even on trajectories with accumulating event times.
+
+Use `SearchOptions::step` to resolve the shortest active and inactive runs
+of interest, independently of `boundary_tolerance`, `max_refinements` and
+the ODE step bounds. `minimum_separation` checks that the actual sample gaps
+are strictly shorter than a caller-supplied bound on consecutive transitions
+of each indicator. Under that bound, isolated sign-changing roots of a
+continuous indicator with correct sampled signs are detected outside the
+initial and rearming exclusions. The driver cannot verify the caller's bound,
+and the result concerns the interpolated trajectory. Tangencies can be missed
+or sampled as a contact, zero plateaus have a predicate edge, and jumps can
+produce brackets with no scalar root. Narrower brackets cannot compensate
+for interpolation or ODE solution error. Choose the ODE maximum step for
+sufficient continuous accuracy as well as a suitable discovery increment.
+Multiple crossings can be found within a large accepted step, one event
+group at a time, with the remainder recomputed after each group.
+
+An `Outcome` gives the final state, active mode, termination reason and
+ODE work counts. Errors preserve a failed action or derivative's original
+payload and identify failed indicator evaluations or refinement brackets.
+An observer's records for actions delivered before a failure remain valid.
+The scalar window API itself remains available without the `ode` feature.
+See the [hybrid examples](../examples/README.md#hybrid-ode-integration-ode-and-alloc).
+Run the analytic and adversarial hybrid tests with
+`cargo test --no-default-features --features ode,alloc --test hybrid_ode`.
+
 ## References and reproduction
 
 - J. R. Dormand and P. J. Prince, *A family of embedded Runge–Kutta formulae*,
