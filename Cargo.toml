@@ -151,3 +151,11 @@ required-features = ["calculus"]
 [[example]]
 name = "24_star_alt_az_approximation"
 required-features = ["approx"]
+
+[[example]]
+name = "25_ode_bouncing_ball"
+required-features = ["ode", "alloc"]
+
+[[example]]
+name = "26_ode_scheduled_switch"
+required-features = ["ode", "alloc"]

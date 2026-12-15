@@ -541,18 +541,15 @@ where
         Ok(())
     };
 
-    let mut previous = start;
     let mut active = active_at(start)?;
     if start == end {
         return Ok(());
     }
     let mut window_start = active.then_some(start);
 
-    while previous < end {
-        let proposed = previous + options.step;
-        // A positive overflow is beyond the finite end and clips there too.
-        let next = if proposed > end { end } else { proposed };
-        if !next.is_finite() || next <= previous {
+    for gap in sample_gaps(start, end, |x| x + options.step) {
+        let (previous, next) = gap.map_err(SearchError::ScanStalled)?;
+        if !next.is_finite() {
             return Err(SearchError::ScanStalled(previous));
         }
         if let Some(minimum_width) = minimum_width {
@@ -574,7 +571,6 @@ where
             }
         }
 
-        previous = next;
         active = next_active;
     }
 
@@ -582,6 +578,36 @@ where
         close_window(start, end)?;
     }
     Ok(())
+}
+
+// The shared fixed-spacing grid clips overshoots (including signed overflow)
+// and detects an unrepresentable advance before exposing another sample.
+pub(crate) fn sample_gaps<X: Copy + PartialOrd>(
+    start: X,
+    end: X,
+    propose: impl Fn(X) -> X,
+) -> impl Iterator<Item = Result<(X, X), X>> {
+    let advances = move |from, to| if start < end { from < to } else { from > to };
+    let mut previous = start;
+    core::iter::from_fn(move || {
+        if previous == end {
+            return None;
+        }
+        let proposed = propose(previous);
+        let next = if advances(end, proposed) {
+            end
+        } else {
+            proposed
+        };
+        let from = previous;
+        if advances(from, next) {
+            previous = next;
+            Some(Ok((from, next)))
+        } else {
+            previous = end;
+            Some(Err(from))
+        }
+    })
 }
 
 // Compare the exact real difference of represented endpoints with a finite limit.
@@ -617,20 +643,49 @@ fn compare_width<X: EventCoordinate>(start: X, end: X, limit: X) -> Ordering {
 // The scan supplies a strictly ordered bracket with opposite activity states.
 // Halving preserves this invariant even at zero plateaus and sign jumps.
 fn refine_transition<X: EventCoordinate, E>(
-    mut start: X,
-    mut end: X,
+    start: X,
+    end: X,
     start_active: bool,
     options: SearchOptions<X>,
     active_at: &mut impl FnMut(X) -> Result<bool, SearchError<X, E>>,
 ) -> Result<X, SearchError<X, E>> {
-    let mut remaining = options.max_refinements;
-    while compare_width(start, end, options.boundary_tolerance) == Ordering::Greater {
+    let (start, end) = refine_bracket(
+        start,
+        end,
+        start_active,
+        options.max_refinements,
+        |start, end| compare_width(start, end, options.boundary_tolerance) == Ordering::Greater,
+        X::midpoint,
+        active_at,
+    )?;
+    Ok(if start_active { start } else { end })
+}
+
+// Preserve opposite predicates at the two endpoints, in either traversal direction.
+pub(crate) fn refine_bracket<X: Copy + PartialOrd, E>(
+    mut start: X,
+    mut end: X,
+    start_active: bool,
+    mut remaining: usize,
+    too_wide: impl Fn(X, X) -> bool,
+    midpoint: impl Fn(X, X) -> X,
+    mut active_at: impl FnMut(X) -> Result<bool, SearchError<X, E>>,
+) -> Result<(X, X), SearchError<X, E>> {
+    let forward = start < end;
+    while too_wide(start, end) {
+        let (lower, upper) = if forward { (start, end) } else { (end, start) };
         if remaining == 0 {
-            return Err(SearchError::RefinementLimit { start, end });
+            return Err(SearchError::RefinementLimit {
+                start: lower,
+                end: upper,
+            });
         }
-        let mid = start.midpoint(end);
-        if !(start < mid && mid < end) {
-            return Err(SearchError::RefinementStalled { start, end });
+        let mid = midpoint(lower, upper);
+        if !(lower < mid && mid < upper) {
+            return Err(SearchError::RefinementStalled {
+                start: lower,
+                end: upper,
+            });
         }
         if active_at(mid)? == start_active {
             start = mid;
@@ -639,7 +694,7 @@ fn refine_transition<X: EventCoordinate, E>(
         }
         remaining -= 1;
     }
-    Ok(if start_active { start } else { end })
+    Ok((start, end))
 }
 
 /// Collect the ordered window estimates produced by [scan_windows].

@@ -91,14 +91,14 @@ pub struct Adaptive<X: Coordinate, S: OdeState<X::Step>, F, N> {
     method: AdaptiveMethod,
     rhs: F,
     norm: N,
-    point: Point<X, S>,
+    pub(super) point: Point<X, S>,
     end: X,
     options: AdaptiveOptions<X::Step>,
     next: Option<X::Step>,
     slope: Option<S::Derivative>,
     previous: Option<(Point<X, S>, S::Derivative)>,
     previous_error: f64,
-    diagnostics: Diagnostics,
+    pub(super) diagnostics: Diagnostics,
     stopped: bool,
 }
 
@@ -121,32 +121,8 @@ where
         options: AdaptiveOptions<X::Step>,
     ) -> Result<Self, Failure<E>> {
         let diagnostics = Diagnostics::default();
-        let failure = |error| Failure { error, diagnostics };
-        validate(&start, end).map_err(failure)?;
-        if !norm.is_valid() {
-            return Err(failure(Error::InvalidTolerance));
-        }
-
-        let zero = X::Step::zero();
-        let AdaptiveOptions {
-            min_step, max_step, ..
-        } = options;
-        if !min_step.is_finite()
-            || min_step < zero
-            || !max_step.is_finite()
-            || max_step <= zero
-            || max_step < min_step
-            || options.max_steps == 0
-        {
-            return Err(failure(Error::InvalidOptions));
-        }
-        let next = match options.initial_step {
-            InitialStep::Given(step) if step.is_finite() && step > zero => {
-                Some(bounded(step, min_step, max_step))
-            }
-            InitialStep::Given(_) => return Err(failure(Error::InvalidOptions)),
-            InitialStep::Estimate => None,
-        };
+        let next = validate_setup(&start, end, &norm, options)
+            .map_err(|error| Failure { error, diagnostics })?;
 
         Ok(Self {
             method,
@@ -402,6 +378,44 @@ where
             }
         }
     }
+}
+
+pub(super) fn validate_setup<X, S, N, E>(
+    start: &Point<X, S>,
+    end: X,
+    norm: &N,
+    options: AdaptiveOptions<X::Step>,
+) -> Result<Option<X::Step>, Error<E>>
+where
+    X: Coordinate,
+    S: OdeState<X::Step>,
+    N: ErrorNorm<S, S::Increment>,
+{
+    validate(start, end)?;
+    if !norm.is_valid() {
+        return Err(Error::InvalidTolerance);
+    }
+
+    let zero = X::Step::zero();
+    let AdaptiveOptions {
+        min_step, max_step, ..
+    } = options;
+    if !min_step.is_finite()
+        || min_step < zero
+        || !max_step.is_finite()
+        || max_step <= zero
+        || max_step < min_step
+        || options.max_steps == 0
+    {
+        return Err(Error::InvalidOptions);
+    }
+    Ok(match options.initial_step {
+        InitialStep::Given(step) if step.is_finite() && step > zero => {
+            Some(bounded(step, min_step, max_step))
+        }
+        InitialStep::Given(_) => return Err(Error::InvalidOptions),
+        InitialStep::Estimate => None,
+    })
 }
 
 struct Trial<S, D> {

@@ -118,6 +118,25 @@ Differentiate an angle series to recover an angular rate.
 ### `24_star_alt_az_approximation`
 Toy approximation of an alt/az curve using a piecewise table.
 
+## Hybrid ODE integration (`ode` and `alloc`)
+
+### `25_ode_bouncing_ball`
+
+Integrate constant-gravity motion between impacts and apply a restitution
+reset to velocity. Compare the first three impact times with the analytic
+free-flight solution. The sampling increment resolves the rebounds in the
+example's chosen time interval.
+
+### `26_ode_scheduled_switch`
+
+Fill a tank at a constant rate, switch to outflow at a scheduled time, and
+stop when the volume reaches a lower limit. Qtty supplies seconds and
+liters throughout the solve. The analytic solution is piecewise linear
+and the bracket tolerance controls the terminal coordinate on that solution.
+
+Run either example with
+`cargo run --no-default-features --features ode,alloc --example <name>`.
+
 ## Feature-to-example map
 
 | Feature       | Examples |
@@ -134,3 +153,4 @@ Toy approximation of an alt/az curve using a piecewise table.
 | `quadrature`   | `19_clenshaw_curtis_integral`, `20_gauss_chebyshev` |
 | `spectral`     | `21_spectral_differentiation` |
 | `binary`       | `22_binary_roundtrip` |
+| `ode,alloc` | `25_ode_bouncing_ball`, `26_ode_scheduled_switch` |

@@ -74,6 +74,7 @@ jobs:
           toolchain: 1.97.1
       - run: cargo test --locked
       - run: cargo test --no-default-features --features ode --test ode
+      - run: cargo test --no-default-features --features ode,alloc --test hybrid_ode
       - run: cargo test --all-targets --all-features
       - run: cargo test --doc --all-features
       - run: cargo test --doc --no-default-features
