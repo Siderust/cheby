@@ -83,18 +83,3 @@ impl<E: core::error::Error + 'static> core::error::Error for Failure<E> {
         }
     }
 }
-
-/// Invalid component tolerance.
-///
-/// Absolute tolerances must be finite and strictly positive. Relative
-/// tolerances may be zero and must be finite and nonnegative.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct InvalidTolerance;
-
-impl fmt::Display for InvalidTolerance {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("expected finite absolute tolerance > 0 and relative tolerance >= 0")
-    }
-}
-
-impl core::error::Error for InvalidTolerance {}

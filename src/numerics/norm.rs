@@ -1,17 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Vallés Puig, Ramon
 
-use super::{InvalidTolerance, StepSize};
+use super::StepSize;
+use core::fmt;
 use qtty::Real;
 
 /// Dimensionless magnitude of an error increment relative to the old and new states.
 ///
 /// Implementations must return a finite nonnegative number, with values at
 /// most one satisfying the requested local tolerance. A non-finite value
-/// signals invalid scaling. DOP853 calls this with both embedded increments
-/// and applies the same scaling to each. Its published estimator uses RMS;
-/// a custom norm changes the effective acceptance policy. Automatic step
-/// initialization also uses this norm, scaling against the initial state.
+/// signals invalid scaling. The calling algorithm determines the supplied
+/// states and increment and how the normalized error is used.
 pub trait ErrorNorm<S, I> {
     /// Validate custom tolerance configuration before any model evaluations.
     fn is_valid(&self) -> bool {
@@ -117,3 +116,18 @@ pub fn rms(errors: impl IntoIterator<Item = f64>) -> f64 {
     }
     scale * Real::sqrt(sum / count)
 }
+
+/// Invalid component tolerance.
+///
+/// Absolute tolerances must be finite and strictly positive. Relative
+/// tolerances may be zero and must be finite and nonnegative.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct InvalidTolerance;
+
+impl fmt::Display for InvalidTolerance {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("expected finite absolute tolerance > 0 and relative tolerance >= 0")
+    }
+}
+
+impl core::error::Error for InvalidTolerance {}

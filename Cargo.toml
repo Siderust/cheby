@@ -31,6 +31,7 @@ calculus = []
 piecewise = ["alloc", "approx"]
 
 ode = []
+nonlinear = []
 quadrature = []
 spectral = ["calculus", "alloc"]
 
@@ -46,6 +47,7 @@ full = [
     "calculus",
     "piecewise",
     "ode",
+    "nonlinear",
     "quadrature",
     "spectral",
     "serde",
@@ -175,3 +177,19 @@ required-features = ["quadrature"]
 [[example]]
 name = "30_typed_quadrature"
 required-features = ["quadrature"]
+
+[[example]]
+name = "31_fixed_point_scalar"
+required-features = ["nonlinear"]
+
+[[example]]
+name = "32_fixed_point_system"
+required-features = ["nonlinear"]
+
+[[example]]
+name = "33_fixed_point_quantities"
+required-features = ["nonlinear"]
+
+[[example]]
+name = "34_fixed_point_nonconvergence"
+required-features = ["nonlinear"]
