@@ -5,6 +5,39 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-12-15
+### BREAKING CHANGE
+- implement ChebyTime::ratio for custom coordinates and use it to obtain a normalized f64 quotient. Qtty coordinates now use the 0.9 quantity types.
+- The Cargo package and Rust crate are now sinum. Import
+Chebyshev submodules from sinum::approximation::chebyshev and barycentric
+interpolation from sinum::interpolation. The benchmark target is sinum.
+
+### Feat
+- **embedded**: qualify portable numerical kernels and bounded workspaces (#22)
+- **embedded**: qualify portable numerical kernels and bounded workspaces
+- **nonlinear**: add generic iterative and fixed-point solvers (#21)
+- **nonlinear**: add generic iterative and fixed-point solvers
+- **quadrature**: add Gauss–Legendre and adaptive integration (#20)
+- **quadrature**: add Gauss–Legendre and adaptive integration
+- **ode**: add event-driven integration and state resets (#19)
+- **ode**: add event-driven integration and state resets
+- **ode**: introduce generic typed RK4, DOPRI5 and DOP853 integration (#18)
+- **ode**: introduce generic typed RK4, DOPRI5 and DOP853 integration
+- **events**: formalize event detection accuracy and completeness guarantees (#17)
+- **events**: formalize event detection accuracy and completeness guarantees
+- generic scalar event detection with Qtty v0.9.0 (#16)
+- add generic scalar event window search
+
+### Fix
+- **quadrature**: preserve subnormal samples before weighting
+- **ode**: rearm roots from post-action indicator evidence
+- **ci**: keep compiler diagnostic snapshots on stable
+- **deps**: update serde_json to the audited patch release
+
+### Refactor
+- establish Sinum as the numerical analysis foundation (#8)
+- establish Sinum as the numerical analysis foundation
+
 ## [0.4.2] - 2026-09-30
 
 ### Fixed
